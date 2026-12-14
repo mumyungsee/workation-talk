@@ -380,6 +380,11 @@ table.tb{border-collapse:collapse;width:100%;font-size:23px}
 .f.on .bsw i{animation:bswk .45s var(--spring) .6s forwards}
 @keyframes bswbg{to{background:#111}}
 @keyframes bswk{to{transform:translateX(100px);background:var(--y)}}
+
+.loopsvg .dr{stroke-dasharray:1;stroke-dashoffset:0}
+.f.on .loopsvg .dr{animation:dr9 .5s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
+@keyframes dr9{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+.f.on .loopsvg circle{transform-box:fill-box;transform-origin:50% 50%;animation:ap .6s var(--spring) 3.3s backwards}
 </style></head><body>
 <div id="stage"><div id="prog"><i></i></div><div id="pnum"></div><div id="face"></div>
 <!-- 1 표지 -->
@@ -478,7 +483,23 @@ table.tb{border-collapse:collapse;width:100%;font-size:23px}
 <!-- 9 선순환 -->
 <section class="f" data-steps="1">
  <h1>만들수록 서로 좋아졌어요</h1>
- <div class="scr"><iframe data-scenes="L" tabindex="-1"></iframe></div>
+ <div class="scr" style="display:flex;align-items:center;justify-content:center"><svg class="loopsvg" viewBox="0 0 960 540" width="1140" height="641" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah9" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+<style>text{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#111} .ring{fill:none;stroke:#111;stroke-width:4;stroke-linecap:round}</style>
+<rect width="960" height="540" fill="#fff"/>
+<text x="48" y="52" font-size="24" font-weight="700" style="fill:#666">계속 돌면</text>
+<rect x="48" y="70" width="50" height="52" fill="#FFE14D"/>
+<text x="48" y="112" font-size="46" font-weight="900">숲이 자라</text>
+<path d="M704.7,188.0 A170,170 0 0 1 764.2,278.0" class="ring dr" pathLength="1" style="--d:1.05s" marker-end="url(#ah9)"/><path d="M764.2,366.0 A170,170 0 0 1 704.7,456.0" class="ring dr" pathLength="1" style="--d:1.60s" marker-end="url(#ah9)"/><path d="M495.3,456.0 A170,170 0 0 1 435.8,366.0" class="ring dr" pathLength="1" style="--d:2.15s" marker-end="url(#ah9)"/><path d="M435.8,278.0 A170,170 0 0 1 495.3,188.0" class="ring dr" pathLength="1" style="--d:2.70s" marker-end="url(#ah9)"/>
+<circle cx="600" cy="322" r="64" fill="#111"/>
+<text x="600" y="341" font-size="54" font-weight="900" text-anchor="middle" style="fill:#fff">숲</text>
+<path d="M232,232 C330,232 400,165 500,155" class="ring dr" pathLength="1" style="--d:0.50s" marker-end="url(#ah9)"/>
+<rect x="65.0" y="203.0" width="170" height="58" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><text x="150" y="241.36" font-size="26" text-anchor="middle" font-weight="800">영어 앱</text>
+<rect x="505.0" y="123.0" width="190" height="58" rx="12" fill="#FFE14D" stroke="#111" stroke-width="3"/><text x="600" y="162.08" font-size="28" text-anchor="middle" font-weight="800">영상</text>
+<rect x="675.0" y="293.0" width="190" height="58" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><text x="770" y="331.36" font-size="26" text-anchor="middle" font-weight="800">블로그 그림</text>
+<rect x="510.0" y="463.0" width="180" height="58" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><text x="600" y="501.36" font-size="26" text-anchor="middle" font-weight="800">장표 스킬</text>
+<rect x="330.0" y="293.0" width="200" height="58" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><text x="430" y="331.36" font-size="26" text-anchor="middle" font-weight="800">움직이는 그림</text>
+</svg></div>
  <div class="side" style="font-size:40px;line-height:1.5"><b>선순환</b>영어 앱 → 영상<br>영상 → 블로그 그림<br>장표 → 움직이는 그림<br>그림 + 글 → 다시 영상<span style="display:block;margin-top:26px;font-size:32px;color:#6A6A6A">이 장표도 그 스킬로</span></div>
 </section>
 
