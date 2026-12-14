@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>프롬프터 (손으로 넘김)</title>
+<title>프롬프터</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
@@ -48,5 +48,13 @@ async function poll(){try{const r=await fetch('/state',{cache:'no-store'});const
   if(!ok){ok=true;$('dot').className='on';$('st').textContent='연동'}
   if(v!==remote){remote=v;if(v>=0)go(v)}}catch(e){if(ok){ok=false;$('dot').className='';$('st').textContent='수동'}}
  setTimeout(poll,ok?250:1500)}
-render();/* 공개판: 서버 없음, 손으로 넘김 */
+render();
+/* 프롬프터 연동(인터넷): 장표가 보낸 장 번호를 ntfy 중계로 받음. 끊기면 손으로 넘김 */
+(()=>{const TOPIC='wt-0ef2403335147cc42281',B='https://ntfy.sh/'+TOPIC;
+ const set=(on)=>{$('dot').className=on?'on':'';$('st').textContent=on?'연동':'수동'};
+ fetch(B+'/json?poll=1&since=12h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').filter(Boolean).map(JSON.parse).filter(m=>m.event==='message');if(L.length){const v=+L[L.length-1].message;if(v>=0)go(v)}}).catch(()=>{});
+ function open(){const es=new EventSource(B+'/sse');es.onopen=()=>set(true);
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'){const v=+m.message;if(v>=0&&v<F.length)go(v)}}catch(_){}};
+  es.onerror=()=>{set(false)}}
+ open()})();
 </script></body></html>

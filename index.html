@@ -903,4 +903,10 @@ function scenes(){S.forEach((sec,j)=>sec.querySelectorAll('iframe[data-scenes]')
 {const _show=show;show=function(){_show();scenes()}}
 scenes();
 </script>
-</body></html>
+<script>/* 프롬프터 연동(인터넷): 장 번호만 ntfy 중계로 보냄 */
+(()=>{const TOPIC='wt-0ef2403335147cc42281',SS=[...document.querySelectorAll('section.f')];
+function frame(u){const [a,b]=String(u).split('#')[1].split('.').map(Number);let n=0;for(let j=0;j<a-1;j++)n+=+(SS[j].dataset.steps||1);return n+b-1}
+let tm=null,lastSent=null;function send(u){if(!/^https?:/.test(location.protocol))return;const f=frame(u);clearTimeout(tm);
+ tm=setTimeout(()=>{if(f===lastSent)return;lastSent=f;fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:String(f)}).catch(()=>{})},120)}
+const rs=history.replaceState.bind(history);history.replaceState=function(s,t,u){rs(s,t,u);if(u)send(u)};send(location.href.includes('#')?location.href:'#1.1')})();
+</script></body></html>
