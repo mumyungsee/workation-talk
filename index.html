@@ -881,6 +881,11 @@ addEventListener('resize',fit);fit();
 addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
  if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
  if(e.key=='f'||e.key=='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()});
+/* 마우스·터치로 넘기기: 클릭 = 다음, 오른쪽 클릭 = 이전, 화면을 옆으로 밀면 앞뒤 */
+addEventListener('click',e=>{if(e.button===0)next()});
+addEventListener('contextmenu',e=>{e.preventDefault();prev()});
+{let sx=null;addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){dx<0?next():prev()}},{passive:true})}
 addEventListener('hashchange',()=>{const [a,b]=location.hash.slice(1).split('.');go(parseInt(a)||1,parseInt(b)||1)});
 if(location.search.includes('face'))document.body.classList.add('showface');
 /* 캡처 도구용: ?play = 한 칸 앞에서 → 를 누른 것처럼(#장.1 이면 앞 장 끝에서 → , 장 넘김도 보임) · &t=밀리초 = 그 순간에 멈춤 · ?end = 모든 움직임이 끝난 모습 */
