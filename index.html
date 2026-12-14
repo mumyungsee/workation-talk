@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>워케이션 최종 발표 · 아루나</title>
+<!--
+  강의 장표 틀: 이 파일을 복사해서 section만 바꿔 쓴다. 스타일·엔진은 그대로 둔다.
+
+  ── 쓰는 법 (이 주석은 지우지 말고 둬도 됨) ──
+  · 장 하나 = section.f, data-steps="N"  N = 그 장에서 → 를 누르는 칸 수.  어두운 장 = class="f dark".
+  · 주소 = #장.칸 (예: #3.2). 프롬프터 스킬이 이 주소로 같이 넘어간다.
+  · 움직이는 것 = data-k="칸:CSS|칸:CSS". 그 칸부터 그 CSS로 .9초 동안 바뀐다.
+      - 처음 나올 칸보다 앞에서는 저절로 숨는다. 처음부터 보이고 안 움직이는 것엔 data-k를 달지 않는다.
+      - 첫 칸 값을 두 번 쓰면(2:숨은 자리|2:제자리) 숨은 자리에서 제자리로 날아 들어온다.
+      - x = 그 칸부터 사라짐.  BK = 뒤로 흐려짐.  늦게: transition-delay:.4s.  튀어나오게: class="pop".
+      - 창을 줄일 땐 width/height를 바꾸지 말고 transform:scale(…)만 바꾼다(.win은 왼쪽 위 기준으로 줄어듦). 글자가 넘치지 않는다.
+  · data-on="칸" = 그 칸부터 .lit 붙음 / data-now="칸" = 그 칸에만 .now / data-in="2-3" = 2~3칸에 .now
+  · data-type="글" data-ts="칸" = 그 칸에서 한 글자씩 쳐짐.
+  · 자리 (1920×1080):
+      - 제목 h1 = 위 56px. 그림 = 위 170 ~ 아래 770. 설명 한 줄 .cap = 위 800, 가로 1300 안.
+      - 오른쪽 아래 가로 480 × 세로 300 = 얼굴 자리. 내용은 들어가지 않는다(그림자가 살짝 걸리는 건 괜찮음).
+      - 창 하나만: left:260px;top:170px (1400×600)
+      - 앞 창: left:600px;top:180px;transform:scale(.88)   뒤 창: left:90px;top:200px;transform:scale(.32);BK
+        두 번째 뒤 창: left:90px;top:430px;transform:scale(.32);BK
+  · 한 칸에 앞으로 나오는 것은 하나만. 뒤로 빠지는 것·설명 줄 바뀜은 같은 칸에 같이 움직여도 된다.
+  · 키: → · Space · Enter 다음, ← 이전, F 전체 화면.  ?face 를 붙여 열면 얼굴 자리가 빨간 점선으로 보인다.
+  · 동작(→ 한 번에 저절로 이어지는 짧은 이야기): class="m-동작" data-go="칸" style="--d:1.2s;--dx:600px;--dy:300px"
+      - data-go 칸에 들어오면 한 번 돈다. --d = 늦게 시작, --dx/--dy = 어디서 와서/어디로 가는지.
+      - 자리는 바깥 상자(position:absolute), 동작은 안쪽 상자에. 둘을 한 상자에 같이 달지 않는다.
+      - m-drag 들고 옮김 · m-fly 날아가 쏙 · m-out 한 점에서 나옴 · m-pop 톡 · m-burst 빛 · m-spark 별
+        m-drop 떨어져 쌓임 · m-fill 차오름 · m-draw 그어짐 · m-peel 덮개 걷힘 · m-clone 퍼져 나옴
+        m-shake 틀림 · m-bounce 튕김 · m-x 그려지는 ✕ · .step .ico.m-spin/.m-done 돌다가 ✓
+      - 부품_모음.html 「동작 ·」 장에 동사마다 하나씩 있다.
+  · v5 · 슬라이드 넘기는 느낌 없애기:
+      - 카메라: <div class="view"><div class="cam" data-k="1:transform:none|2:transform:translate(..) scale(2.2)|3:transform:none"> … </div></div>
+        .cam 안 좌표는 화면 좌표 그대로. 「x,y 를 배율 s 로 보기」 = translate(965-x*s, 470-y*s) scale(s). 제목·설명 줄은 .view 밖에.
+      - 이어 붙이기: 장 끝 칸의 물건과 다음 장 첫 칸의 물건을 같은 자리·같은 크기로 → 넘겨도 튀지 않는다.
+      - 장 넘김: section 에 class="f wipe" — 주제가 바뀌는 장에만.
+      - m-count(--from --to) 숫자 굴러감 · stamp m-stamp 도장 + m-thud 쿵 · m-strike 줄 긋기 · m-press 눌림
+        m-turnout / m-turnin 같은 자리에서 뒤집혀 바뀜 · .sw data-on 스위치
+      - 동작 상자 안에 또 동작 상자를 넣어도 된다. 안쪽에 자기 data-go 가 있으면 자기 칸까지 기다린다.
+  · 확인용 주소: ?play#장.칸 = 그 칸을 → 로 들어온 것처럼, &t=900 = 0.9초에서 멈춤, ?end = 동작 끝난 모습.
+  · 부품(창·아이콘·딱지·마우스)은 부품_모음.html, 장면 모양은 견본_장표.html 을 보고 그대로 가져다 쓴다.
+-->
+<style>
+/* ===== 바탕 ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;overflow:hidden}
+#stage{width:1920px;height:1080px;position:relative;overflow:hidden;transform-origin:0 0}
+.f{position:absolute;inset:0;display:none;background:#fff;perspective:2200px;perspective-origin:50% 45%}
+.f.on{display:block}
+.f.dark{background:#111;color:#fff}
+.f [data-k]{transition:all .9s cubic-bezier(.2,.8,.2,1)}
+.f .pop[data-k]{transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
+.noanim,.noanim *{transition:none!important}
+#prog{position:absolute;left:0;top:0;width:1920px;height:8px;background:#e5e5e5;z-index:999;pointer-events:none}
+#prog i{display:block;height:100%;width:0;background:#111;transition:width .5s}
+#pnum{position:absolute;right:48px;top:24px;z-index:999;font-size:28px;font-weight:800;color:#999;pointer-events:none}
+#pnum b{color:#333}
+#prog.hide,#pnum.hide{opacity:0}
+#face{position:absolute;right:0;bottom:0;width:480px;height:300px;border:4px dashed #e11;z-index:998;display:none;pointer-events:none}
+body.showface #face{display:block}
+
+/* ===== 글 ===== */
+h1{position:absolute;left:90px;top:56px;font-size:64px;font-weight:900;letter-spacing:-1px;white-space:nowrap;line-height:1.2}
+.abs{position:absolute}
+.c{text-align:center}
+.cap{position:absolute;left:90px;top:800px;max-width:1300px;font-size:46px;font-weight:800;white-space:nowrap;line-height:1.3}
+.cap small{display:block;font-size:30px;font-weight:600;color:#666;margin-top:6px}
+.dark .cap small{color:#aaa}
+.hl{background:linear-gradient(transparent 62%,#ffe14d 62%)}
+
+/* ===== 창 기본 (.win) — 모든 프로그램 창의 바탕 ===== */
+.win{position:absolute;width:1400px;height:600px;background:#fff;border:1px solid #cfcfcf;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.2);transform-origin:0 0;display:flex;flex-direction:column;color:#222}
+.win>.bar{flex:none;height:50px;background:#f1f1f1;border-bottom:1px solid #dcdcdc;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:20px;color:#444;white-space:nowrap}
+.win>.bar .ttl{flex:1;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.win>.body{flex:1;position:relative;overflow:hidden;min-height:0}
+.wc{display:flex;gap:24px;align-items:center;flex:none}
+.wc i{display:block;width:16px;height:16px;position:relative}
+.wc i:nth-child(1):after{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:currentColor}
+.wc i:nth-child(2){border:2px solid currentColor}
+.wc i:nth-child(3):before,.wc i:nth-child(3):after{content:"";position:absolute;left:7px;top:-2px;width:2px;height:20px;background:currentColor;transform:rotate(45deg)}
+.wc i:nth-child(3):after{transform:rotate(-45deg)}
+
+/* ===== 파일 아이콘 (.ic) ===== */
+.ic{position:relative;width:78px;height:96px;background:#8a8a8a;border-radius:6px 24px 6px 6px;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-style:normal;flex:none;letter-spacing:0}
+.ic:before{content:"";position:absolute;right:0;top:0;width:24px;height:24px;background:rgba(255,255,255,.45);border-radius:0 0 0 6px}
+.ic.x{background:#1d6f42}.ic.d{background:#2b579a}.ic.h{background:#e44d26}.ic.p{background:#c43e1c}.ic.t{background:#8a8a8a}
+.ic.dir{width:96px;height:76px;background:#f2c14e;border-radius:4px 10px 8px 8px;margin-top:20px}
+.ic.dir:before{left:0;top:-14px;width:44px;height:16px;background:#e0ab32;border-radius:6px 6px 0 0}
+.ic.sm{width:38px;height:46px;font-size:10px;padding-bottom:5px;border-radius:4px 12px 4px 4px}
+.ic.sm:before{width:12px;height:12px}
+
+/* ===== 메모장 (.win.memo) ===== */
+.memo>.body{font-family:Menlo,Consolas,"Apple SD Gothic Neo","Malgun Gothic",monospace;font-size:26px;line-height:1.75;padding:26px 40px;color:#333;white-space:pre}
+.memo .menu{flex:none;display:flex;gap:28px;padding:6px 20px;font-size:18px;color:#555;border-bottom:1px solid #e5e5e5}
+
+/* ===== 엑셀 (.win.xl) ===== */
+.xl>.bar{background:#217346;color:#fff;border:0}
+.xl .tabs{flex:none;display:flex;gap:28px;padding:8px 20px 0;background:#f3f3f3;font-size:18px;color:#333}
+.xl .tabs .on{color:#217346;font-weight:700;border-bottom:3px solid #217346;padding-bottom:6px}
+.xl .rib{flex:none;display:flex;gap:6px;background:#f3f3f3;padding:10px 16px 12px;border-bottom:1px solid #d0d0d0}
+.xl .grp{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;color:#444;padding:0 12px;border-right:1px solid #ddd}
+.xl .grp i{width:34px;height:30px;border-radius:5px;background:#dfe7e1;display:block;font-style:normal;text-align:center;line-height:30px;font-weight:800;color:#217346;font-size:17px}
+.xl .fx{flex:none;display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #d0d0d0;font-size:18px}
+.xl .fx .nb{border:1px solid #bbb;width:90px;padding:2px 8px}
+.xl .fx .fv{border:1px solid #bbb;flex:1;padding:2px 8px;white-space:nowrap;overflow:hidden}
+.xl .grid{flex:1;overflow:hidden;min-height:0}
+.xl table{border-collapse:collapse;width:100%;font-size:21px}
+.xl td,.xl th{border:1px solid #e1e1e1;padding:4px 10px;white-space:nowrap;height:36px}
+.xl th{background:#efefef;color:#555;font-weight:500;font-size:17px}
+.xl tr.hd td{font-weight:700;background:#fafafa}
+.xl td.n{text-align:right}
+.xl tr.hi td{background:#fff4b8}
+.xl .sh{flex:none;display:flex;gap:4px;background:#f3f3f3;padding:4px 10px;font-size:16px;border-top:1px solid #ccc}
+.xl .sh span{padding:3px 16px;background:#fff;border-bottom:3px solid #217346;color:#217346;font-weight:700}
+.xl .st{flex:none;display:flex;justify-content:space-between;background:#217346;color:#fff;font-size:16px;padding:4px 14px;white-space:nowrap}
+
+/* ===== Claude 데스크탑 창 (.win.cl) ===== */
+.cl{border-color:#ddd6c8}
+.cl>.bar{background:#f0eee6;border-color:#e3dfd3;color:#5a5346}
+.cl>.body{display:flex;background:#faf9f5}
+.cl .sb{width:210px;flex:none;background:#f0eee6;border-right:1px solid #e3dfd3;padding:18px 14px;font-size:18px;color:#5a5346}
+.cl .sb div{padding:9px 10px;border-radius:8px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl .sb .on{background:#e5e1d5;font-weight:700;color:#2b2620}
+.cl .main{flex:1;position:relative;padding:26px 40px 120px;min-width:0}
+.cl .hdr{font-size:22px;font-weight:700;color:#3d3929;margin-bottom:18px}
+.ubub{margin-left:auto;max-width:82%;background:#ede9de;border-radius:24px;padding:14px 26px;font-size:28px;width:fit-content}
+.att{margin-left:auto;width:fit-content;display:flex;align-items:center;gap:12px;border:1px solid #ddd6c8;border-radius:14px;padding:8px 16px;font-size:21px;margin-bottom:10px;background:#fff}
+.ans{font-size:27px;line-height:1.6;margin-top:18px;color:#2b2620}
+.step{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e3dfd3;border-radius:14px;padding:10px 20px;font-size:25px;margin:10px 0;width:fit-content;white-space:nowrap}
+.pill{position:absolute;left:40px;right:40px;bottom:24px;border:1px solid #ddd6c8;background:#fff;border-radius:34px;padding:18px 28px;font-size:25px;color:#999;min-height:70px;white-space:nowrap;overflow:hidden}
+.pill .tx{color:#222}
+
+/* ===== 메신저 (.win.ms) ===== */
+.ms>.body{background:#f4f5f7;padding:24px 34px;display:flex;flex-direction:column;gap:20px}
+.mb{display:flex;gap:14px;align-items:flex-start}
+.mb .who{font-size:19px;color:#666;margin-bottom:6px}
+.mb p{background:#fff;border:1px solid #e2e2e2;border-radius:6px 22px 22px 22px;padding:14px 24px;font-size:29px;width:fit-content;max-width:900px}
+.mb .tm{font-size:16px;color:#999;align-self:flex-end;white-space:nowrap}
+.mb.me{flex-direction:row-reverse}
+.mb.me p{background:#111;color:#fff;border-color:#111;border-radius:22px 6px 22px 22px}
+.av{width:56px;height:56px;border-radius:50%;background:#d9d9d9;color:#333;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal}
+.av.a2{background:#333;color:#fff}.av.a3{background:#8fa3b8;color:#fff}.av.a4{background:#c9b48a;color:#fff}
+
+/* ===== 브라우저 (.win.br) ===== */
+.br>.bar{background:#e6e6e6;justify-content:flex-start;padding-left:16px}
+.br .tab{background:#fff;border-radius:10px 10px 0 0;padding:10px 24px;align-self:flex-end;font-size:18px;color:#333;max-width:360px;overflow:hidden;text-overflow:ellipsis}
+.br .url{flex:none;display:flex;align-items:center;gap:14px;padding:9px 18px;background:#fff;border-bottom:1px solid #e3e3e3;color:#777;font-size:20px}
+.br .url span{flex:1;background:#f1f3f4;border-radius:22px;padding:7px 20px;font-size:19px;color:#555}
+.br>.body{padding:26px 120px 110px}
+.br .pill{left:120px;right:120px;border-color:#ddd}
+.br .ubub{background:#f1f1f1}
+
+/* ===== 폴더 (.win.fd) ===== */
+.fd .pth{flex:none;display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid #e3e3e3;font-size:19px;color:#555;white-space:nowrap}
+.fd>.body{display:flex}
+.fd .nav{width:230px;flex:none;background:#f7f7f7;border-right:1px solid #e3e3e3;padding:16px;font-size:19px;color:#555}
+.fd .nav div{padding:8px 12px;border-radius:6px;white-space:nowrap}
+.fd .nav .on{background:#e4e4e4;font-weight:700;color:#222}
+.fd .grid{flex:1;position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;gap:26px 34px;padding:30px 34px}
+.fi{position:relative;width:180px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:19px;text-align:center;padding:12px 8px;border-radius:10px;word-break:keep-all;line-height:1.3}
+.fi.lit{background:#dbe8fb;box-shadow:inset 0 0 0 2px #8ab4f0;transition:all .2s .9s}
+.fi .new{position:absolute;top:-8px;right:4px;background:#e0302a;color:#fff;font-size:16px;font-weight:800;padding:3px 10px;border-radius:20px;font-style:normal}
+
+/* ===== 문서 (.win.doc) ===== */
+.doc>.bar{background:#2b579a;color:#fff;border:0}
+.doc>.body{padding:30px 60px;font-size:24px;line-height:1.55;color:#222;background:#fff}
+.doc h3{font-size:36px;font-weight:900;margin-bottom:4px}
+.doc .meta{font-size:22px;color:#555;margin-bottom:10px}
+.doc h4{font-size:25px;font-weight:800;margin:14px 0 6px;border-left:6px solid #111;padding-left:12px;line-height:1.2}
+.doc ul{padding-left:30px}
+table.tb{border-collapse:collapse;width:100%;font-size:23px}
+.tb th,.tb td{border:1px solid #ddd;padding:7px 16px;text-align:left;white-space:nowrap}
+.tb th{background:#f3f3f3;font-weight:800}
+.tb tr.hi td{background:#fff4b8}
+
+/* ===== 보고서 화면 (.win.rp, 어두운 화면) ===== */
+.rp{background:#141414;color:#eee;border-color:#333}
+.rp>.bar{background:#2a2a2a;color:#ccc;border-color:#333}
+.rp>.body{padding:26px 34px}
+.rp .t{font-size:40px;font-weight:800}
+.rp .m{font-size:19px;color:#aaa;margin:4px 0 18px}
+.top3{display:flex;gap:16px}
+.c3{flex:1;border:1px solid #333;border-radius:12px;padding:14px 20px;background:#1c1c1c}
+.c3 .k{font-size:19px;color:#bbb}.c3 .nm{font-size:28px;font-weight:800;margin:2px 0}.c3 .v{font-size:60px;font-weight:900;line-height:1.05}.c3 .v small{font-size:24px}
+.bars{margin-top:16px;border:1px solid #333;border-radius:12px;padding:12px 20px;background:#1c1c1c}
+.hb{display:flex;align-items:center;gap:14px;font-size:24px;margin:12px 0}
+.hb span{width:130px}.hb div{height:30px;background:#3b82e6;border-radius:4px}.hb em{font-style:normal;font-weight:700}
+
+/* ===== 강조: 딱지·동그라미·✓✕·큰 숫자·화살표 ===== */
+.chip{position:absolute;z-index:45;background:#e0302a;color:#fff;font-size:34px;font-weight:900;padding:10px 24px;border-radius:40px;box-shadow:0 10px 24px rgba(0,0,0,.25);white-space:nowrap}
+.chip:after{content:"";position:absolute;left:30px;bottom:-20px;border:10px solid transparent;border-top:12px solid #e0302a}
+.chip.lt:after{left:-24px;top:50%;bottom:auto;transform:translateY(-50%);border:12px solid transparent;border-right:14px solid #e0302a}
+.chip.up:after{left:50%;top:-24px;bottom:auto;transform:translateX(-50%);border:12px solid transparent;border-bottom:14px solid #e0302a}
+.ring{border:4px solid transparent;border-radius:40px;padding:0 8px;margin:0 2px;transition:all .5s}
+.ring.lit,.ring.now{border-color:#e0302a;box-shadow:0 0 0 6px rgba(224,48,42,.2)}
+.ring.good{border-color:#16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.2)}
+.swap{display:inline-grid}.swap>*{grid-area:1/1}
+.ok,.no{width:44px;height:44px;border-radius:50%;color:#fff;font-weight:900;font-size:26px;display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;line-height:1}
+.ok{background:#16a34a}.no{background:#e0302a}
+.ok.big,.no.big{width:110px;height:110px;font-size:64px}
+.yb{position:absolute;white-space:nowrap;font-weight:900;line-height:1;transform-origin:0 0}
+.bn{font-size:200px;letter-spacing:-6px;transition:color .6s}
+.bn.lit{color:#bbb;text-decoration:line-through;text-decoration-thickness:10px}
+.bn.new{background:linear-gradient(transparent 72%,#ffe14d 72%)}
+.arr{position:absolute;height:10px;background:#111;border-radius:5px}
+.arr:after{content:"";position:absolute;right:-22px;top:50%;transform:translateY(-50%);border:18px solid transparent;border-left:26px solid #111;border-right:0}
+.num{display:inline-flex;width:64px;height:64px;border-radius:50%;background:#111;color:#fff;font-size:34px;font-weight:900;align-items:center;justify-content:center}
+
+/* ===== 마우스 (.cur) — 대상 안에 넣으면 대상과 같이 움직인다 ===== */
+.cur{position:absolute;z-index:80;width:60px;height:60px;pointer-events:none}
+.cur svg{width:60px;height:60px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.cur .rip{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:6px solid #e0302a;opacity:0}
+.cur.now .rip{animation:rip .5s ease-out 1s forwards}
+.cur.now .rip.r2{animation-delay:1.35s}
+@keyframes rip{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+
+/* ===== 동작 사전 — 움직임은 동사다 =====
+   켜는 법: data-go="칸" → 그 칸부터 .go 가 붙고 애니메이션이 한 번 돈다(← 로 돌아가면 되감김).
+   늦게: style="--d:.8s".  거리: --dx --dy (px).  data-k 와 같은 요소에 같이 달지 말 것 — 자리는 바깥 상자(data-k), 동작은 안쪽 상자(m-…). */
+.m{--d:0s;--dx:0px;--dy:0px}
+
+/* 끌어다 넣기: 들어 올림 → 목표까지 이동 → 작아지며 쏙 들어감 */
+.m-drag{animation:mdrag 1.6s cubic-bezier(.45,.05,.3,1) var(--d,0s)}
+@keyframes mdrag{0%{transform:none;opacity:1}12%{transform:translateY(-14px) scale(1.08) rotate(-4deg)}82%{transform:translate(var(--dx),var(--dy)) scale(1.08) rotate(-6deg);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
+/* 날아 들어감(빨려 들어감): 포물선으로 날아가 작아지며 사라짐 */
+.m-fly{animation:mfly 1.2s cubic-bezier(.5,0,.6,1) var(--d,0s)}
+@keyframes mfly{0%{transform:none;opacity:1}45%{transform:translate(calc(var(--dx)*.45),calc(var(--dy)*.45 - 140px)) rotate(-10deg) scale(.9)}100%{transform:translate(var(--dx),var(--dy)) rotate(-20deg) scale(.15);opacity:0}}
+/* 튀어나옴: 한 점(--dx --dy 떨어진 곳)에서 나와 제자리에 착지 */
+.m-out{animation:mout 1s cubic-bezier(.34,1.4,.64,1) var(--d,0s)}
+@keyframes mout{0%{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+/* 생겨남: 0에서 커지며 살짝 넘쳤다 돌아옴 */
+.m-pop{animation:mpop .7s cubic-bezier(.34,1.56,.64,1) var(--d,0s)}
+@keyframes mpop{0%{transform:scale(0);opacity:0}100%{transform:none;opacity:1}}
+/* 반짝 빛 + 별: 새로 생긴 것 뒤에 깐다 */
+.m-burst{position:absolute;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,213,74,.7) 0%,rgba(255,213,74,.25) 40%,rgba(255,213,74,0) 70%);animation:mburst 1.6s ease-out var(--d,0s)}
+@keyframes mburst{0%{transform:scale(.1);opacity:0}25%{opacity:1}100%{transform:scale(1.2);opacity:.0}}
+.m-spark{position:absolute;font-size:44px;font-weight:900;color:#f5b301;pointer-events:none;animation:mspark 1.1s ease-out var(--d,0s)}
+@keyframes mspark{0%{transform:scale(0);opacity:0}30%{transform:translate(calc(var(--dx)*.6),calc(var(--dy)*.6)) scale(1.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+/* 떨어져 쌓임: 위에서 떨어져 통 튀며 자리 잡음 */
+.m-drop{animation:mdrop .8s cubic-bezier(.3,1.5,.6,1) var(--d,0s)}
+@keyframes mdrop{0%{transform:translateY(calc(var(--dy) - 220px));opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+/* 차오름: 아래에서 위로 높이가 참 (막대·물높이·진행) */
+.m-fill{transform-origin:50% 100%;animation:mfill 1.4s cubic-bezier(.3,.7,.3,1) var(--d,0s)}
+@keyframes mfill{0%{transform:scaleY(0)}100%{transform:none}}
+/* 그어짐: 왼쪽에서 오른쪽으로 선·밑줄·자 */
+.m-draw{transform-origin:0 50%;animation:mdraw .8s ease-out var(--d,0s)}
+@keyframes mdraw{0%{transform:scaleX(0)}100%{transform:none}}
+/* 속 보여 주기: 덮개가 옆으로 걷히며 안이 드러남 (덮개 요소에 단다) */
+.m-peel{animation:mpeel 1s cubic-bezier(.6,0,.3,1) var(--d,0s)}
+@keyframes mpeel{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+/* 하나가 여럿으로: 복제본이 원래 자리(--dx --dy 떨어진 곳)에서 나와 퍼짐 */
+.m-clone{animation:mclone .9s cubic-bezier(.34,1.3,.64,1) var(--d,0s)}
+@keyframes mclone{0%{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}20%{opacity:1}100%{transform:none;opacity:1}}
+/* 흔들림: 틀렸다·막혔다 */
+.m-shake{animation:mshake .6s ease-in-out var(--d,0s)}
+@keyframes mshake{0%,100%{transform:none}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+/* 튕겨 나옴: 목표로 가다가 막혀서 되돌아옴 */
+.m-bounce{animation:mbounce 1.4s ease-in-out var(--d,0s)}
+@keyframes mbounce{0%{transform:none}45%{transform:translate(var(--dx),var(--dy))}55%{transform:translate(calc(var(--dx)*.85),calc(var(--dy)*.85)) rotate(-8deg)}100%{transform:none}}
+/* 그려지는 ✕ */
+.m-x{position:absolute;width:var(--s,180px);height:var(--s,180px);pointer-events:none}
+.m-x:before,.m-x:after{content:"";position:absolute;left:0;top:-8px;width:141.4%;height:16px;border-radius:8px;background:#e0302a;transform-origin:0 50%;animation:mdraw .35s ease-out both;animation-play-state:inherit}
+.m-x:before{transform:rotate(45deg);animation-name:mx1;animation-delay:var(--d,0s)}
+.m-x:after{top:calc(100% - 8px);transform:rotate(-45deg);animation-name:mx2;animation-delay:calc(var(--d,0s) + .3s)}
+@keyframes mx1{0%{transform:rotate(45deg) scaleX(0)}100%{transform:rotate(45deg)}}
+@keyframes mx2{0%{transform:rotate(-45deg) scaleX(0)}100%{transform:rotate(-45deg)}}
+.m-x{animation:none}
+/* 일하는 중 → 끝: <div class="step m-step" style="--d:.5s"><span class="ico"><i class="m-spin"></i><i class="ok m-done">✓</i></span>글</div> */
+.step .ico{position:relative;width:44px;height:44px;flex:none}
+.step .ico>*{position:absolute;left:0;top:0}
+.m-spin{width:44px;height:44px;border-radius:50%;border:5px solid #ddd6c8;border-top-color:#d97757;animation:mspin .6s linear var(--d,0s) 2,mgone .01s linear calc(var(--d,0s) + 1.2s)}
+.m-step{animation:mpop .4s cubic-bezier(.34,1.56,.64,1) var(--d,0s)}
+.m-done{animation:mpop .45s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0s) + 1.2s)}
+@keyframes mspin{0%{transform:none}100%{transform:rotate(360deg)}}
+@keyframes mgone{0%{opacity:1}100%{opacity:0}}
+/* 안 읽은 알림: 숫자 딱지 통 */
+.badge{position:absolute;min-width:40px;height:40px;border-radius:20px;background:#e0302a;color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 10px;z-index:5}
+/* 천천히 다가가기(장면 전체에 살짝 생기): 장면 상자에 단다 */
+.m-push{animation:mpush 7s linear var(--d,0s)}
+@keyframes mpush{0%{transform:none}100%{transform:scale(1.035)}}
+.cur.go .rip{animation:rip .5s ease-out var(--d,1s) forwards}
+.cur.go .rip.r2{animation-delay:calc(var(--d,1s) + .35s)}
+
+/* ===== v5 · 카메라·이어짐·장 넘김 — 「슬라이드 넘기는 느낌」 없애기 ===== */
+/* 카메라: 그림 칸(위 170~770)만 보이는 창 .view 안에 .cam 을 두고, .cam 의 data-k 로 다가가고 물러난다.
+   .cam 안 좌표는 화면 좌표 그대로(left:260px;top:170px 등). 제목·설명 줄은 .view 바깥에 둔다 → 얼굴 자리도 안전. */
+.view{position:absolute;left:90px;top:170px;width:1750px;height:600px;overflow:hidden}
+.cam{position:absolute;left:-90px;top:-170px;width:1920px;height:1080px;transform-origin:0 0}
+.f .cam[data-k]{transition-duration:1.3s}
+/* 장 넘김(닦아 내기): 장에 class="f wipe" — 앞 장에서 → 로 넘어올 때만 검은 막이 오른쪽으로 걷힌다. 주제가 바뀌는 장에만. */
+.f.wipe.in:after{content:"";position:absolute;inset:0;background:#111;z-index:900;pointer-events:none;animation:mwipe .75s cubic-bezier(.7,0,.25,1) both}
+@keyframes mwipe{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+/* 숫자 세기: <span class="m-count" style="--from:180;--to:10"></span> — 숫자가 거기서 거기까지 굴러간다(줄어듦도 됨) */
+@property --n{syntax:'<integer>';initial-value:0;inherits:false}
+.m-count{counter-reset:n var(--n);font-variant-numeric:tabular-nums;animation:mcount 1.6s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.m-count:after{content:counter(n)}
+@keyframes mcount{0%{--n:var(--from)}100%{--n:var(--to)}}
+/* 도장 쾅: <div class="stamp m-stamp">확정</div> — 크게 떨어져 찍힘 */
+.stamp{display:inline-block;border:8px solid #e0302a;color:#e0302a;font-size:64px;font-weight:900;padding:4px 30px;border-radius:14px;letter-spacing:6px;background:rgba(255,255,255,.75);white-space:nowrap;transform:rotate(-10deg)}
+.m-stamp{animation:mstamp .45s cubic-bezier(.55,0,.8,.3) var(--d,0s)}
+@keyframes mstamp{0%{transform:scale(3.2) rotate(-10deg);opacity:0}75%{transform:scale(.92) rotate(-10deg);opacity:1}100%{transform:rotate(-10deg);opacity:1}}
+/* 쿵: 도장 맞은 종이가 살짝 눌림 (도장과 같은 --d 를 쓰면 찍히는 순간에 흔들림) */
+.m-thud{animation:mthud .3s ease-out calc(var(--d,0s) + .32s)}
+@keyframes mthud{0%,100%{transform:none}40%{transform:translateY(6px) scale(.99)}}
+/* 줄 긋기: <span class="m-strike">옛 글</span> — 빨간 줄이 그어지고 글이 회색이 됨 */
+.m-strike{position:relative;display:inline-block;animation:mgrey .4s ease-out calc(var(--d,0s) + .35s)}
+.m-strike:after{content:"";position:absolute;left:-4%;top:50%;width:108%;height:.12em;margin-top:-.06em;background:#e0302a;border-radius:6px;transform-origin:0 50%;animation:mdraw .4s ease-out var(--d,0s) both;animation-play-state:inherit}
+@keyframes mgrey{0%{color:inherit}100%{color:#aaa}}
+/* 눌림: 버튼·스위치를 누르는 순간 살짝 들어갔다 나옴 */
+.m-press{animation:mpress .35s ease-out var(--d,0s)}
+@keyframes mpress{0%,100%{transform:none}40%{transform:scale(.88)}}
+/* 뒤집혀 바뀜(모양 바꾸기): 같은 자리에서 앞 것은 m-turnout, 새 것은 m-turnin — 같은 --d 를 쓴다 */
+.m-turnout{animation:mturnout .45s cubic-bezier(.5,0,.9,.4) var(--d,0s)}
+.m-turnin{animation:mturnin .55s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) + .45s)}
+@keyframes mturnout{0%{transform:none;opacity:1}100%{transform:perspective(1800px) rotateY(90deg);opacity:0}}
+@keyframes mturnin{0%{transform:perspective(1800px) rotateY(-90deg);opacity:0}100%{transform:none;opacity:1}}
+/* 스위치: <span class="sw" data-on="칸"></span> — 그 칸에 손잡이가 옮겨 가고 초록이 됨 */
+.sw{display:inline-block;width:120px;height:64px;border-radius:32px;background:#c8c8c8;position:relative;vertical-align:middle;transition:background .4s}
+.sw:after{content:"";position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sw.lit{background:#16a34a}.sw.lit:after{transform:translateX(56px)}
+
+/* 동작은 자기 칸(.go)이 되기 전엔 첫 모습에서 멈춰 기다린다 — 위 m-… 줄들보다 뒤에 있어야 함 */
+[class*="m-"]{animation-fill-mode:both!important;animation-play-state:paused!important}
+.go[class*="m-"],.go [class*="m-"]:not([data-go]){animation-play-state:running!important}
+/* 안쪽에 자기 data-go 가 있는 동작은 바깥이 돌아도 자기 칸까지 기다린다(겹쳐 달 수 있음) */
+/* ===== 이 발표 전용 ===== */
+:root{--y:#FFE04D;--g4:#6A6A6A;--g3:#ABABAB;--spring:cubic-bezier(.34,1.56,.64,1);--eo:cubic-bezier(.2,.8,.2,1)}
+.f.on .ai{animation:ai .6s var(--spring) var(--d,0s) backwards}
+@keyframes ai{from{opacity:0;transform:translateY(var(--from,140px))}}
+.f.on .af{animation:af .5s var(--eo) var(--d,0s) backwards}
+@keyframes af{from{opacity:0;transform:translateY(24px)}}
+.f.on .ap{animation:ap .6s var(--spring) var(--d,0s) backwards}
+@keyframes ap{from{opacity:0;transform:scale(.5)}}
+.f.on .ag{animation:ag .5s var(--eo) var(--d,0s) backwards}
+@keyframes ag{from{width:0}}
+.f.on .sag{animation:sag .6s ease var(--d,0s) forwards}
+@keyframes sag{to{filter:grayscale(1);opacity:.4;transform:translateY(30px) rotate(-3deg)}}
+.task{position:absolute;top:300px;width:300px;height:300px;border:7px solid #111;border-radius:34px;background:#fff;box-shadow:0 22px 48px rgba(0,0,0,.13);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:50px;font-weight:900;white-space:nowrap;gap:14px}
+.task b{width:74px;height:74px;border-radius:50%;background:#111;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center}
+.task .pc{display:block;width:120px;height:74px;border:6px solid #111;border-radius:10px;position:relative;margin-top:6px}
+.task .pc:after{content:"";position:absolute;left:30px;right:30px;bottom:-22px;height:10px;background:#111;border-radius:4px}
+.bigq{left:0;right:0;top:640px;font-size:56px;font-weight:900;line-height:1.35}
+.job{position:absolute;width:300px;height:96px;border:6px solid #111;border-radius:22px;background:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;padding-left:30px;box-shadow:0 14px 30px rgba(0,0,0,.1)}
+.ghost{height:22px;border-radius:11px;background:#EDEDED;margin:22px 0}
+.scr{position:absolute;left:90px;top:160px;width:1152px;height:648px;border:6px solid #111;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 22px 48px rgba(0,0,0,.13)}
+.scr iframe{width:1920px;height:1080px;border:0;transform:scale(.6);transform-origin:0 0;pointer-events:none}
+.side{position:absolute;left:1310px;top:200px;width:540px;font-size:54px;font-weight:900;line-height:1.35}
+.side b{display:inline-block;background:var(--y);padding:6px 22px;border-radius:14px;font-size:40px;margin-bottom:24px}
+.pf{position:absolute;top:190px;width:760px;height:560px;border:7px solid #ABABAB;border-radius:36px;padding:40px 50px;background:#fff;box-shadow:0 22px 48px rgba(0,0,0,.1)}
+.pf .pt{font-size:52px;font-weight:900;margin-bottom:30px}
+.pf .one{font-size:64px;font-weight:900;line-height:1.3;margin-top:60px}
+.pf .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.pf .grid i{display:block;height:84px;border:5px solid #111;border-radius:14px;background:#fff}
+.f.on .pf .grid i{animation:ap .45s var(--spring) backwards}
+.pf .grid i:nth-child(n){animation-delay:calc(.9s + var(--k,0)*.08s)}
+.pf .grid i:nth-child(1){--k:0}.pf .grid i:nth-child(2){--k:1}.pf .grid i:nth-child(3){--k:2}.pf .grid i:nth-child(4){--k:3}.pf .grid i:nth-child(5){--k:4}.pf .grid i:nth-child(6){--k:5}
+.pf .grid i:nth-child(7){--k:6}.pf .grid i:nth-child(8){--k:7}.pf .grid i:nth-child(9){--k:8}.pf .grid i:nth-child(10){--k:9}.pf .grid i:nth-child(11){--k:10}.pf .grid i:nth-child(12){--k:11}
+.pf .grid i:nth-child(-n+6){background:var(--y)}
+.node{position:absolute;top:220px;width:400px;height:220px;border:7px solid #111;border-radius:34px;background:#fff;box-shadow:0 22px 48px rgba(0,0,0,.13);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:70px;font-weight:900}
+.node small{font-size:32px;font-weight:700;color:#6A6A6A;margin-top:6px}
+.arr{position:absolute;top:322px;width:110px;height:10px;background:#111;border-radius:5px;overflow:visible}
+.arr:after{content:"";position:absolute;right:-6px;top:-13px;border-left:28px solid #111;border-top:18px solid transparent;border-bottom:18px solid transparent}
+.hand{position:absolute;top:600px;width:280px;height:110px;border-radius:55px;background:var(--y);box-shadow:0 0 0 10px var(--y);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;white-space:nowrap}
+.row{position:absolute;left:110px;width:1700px;height:130px;display:flex;align-items:center;gap:40px}
+.row .old{position:relative;font-size:60px;font-weight:900;color:#6A6A6A;white-space:nowrap}
+.row .st{position:absolute;left:-10px;top:50%;height:8px;background:#111;border-radius:4px;width:0}
+.row .new{font-size:60px;font-weight:900;white-space:nowrap;background:var(--y);padding:12px 30px;border-radius:20px}
+.row .new.todo{background:#fff;border:6px dashed #111}
+.row .new small{font-size:30px;font-weight:800;background:#111;color:#fff;border-radius:10px;padding:4px 12px;margin-left:12px;vertical-align:middle}
+.cmp{position:absolute;left:110px;width:1700px;height:100px;display:flex;align-items:center;gap:40px;font-size:46px;font-weight:900;white-space:nowrap}
+.cmp .k{width:260px}
+.cmp .b{width:520px;color:#ABABAB;text-decoration:line-through;text-decoration-thickness:4px}
+.cmp .a{background:var(--y);padding:10px 26px;border-radius:18px}
+.cmp .b:after{content:"  →";color:#111;text-decoration:none;display:inline-block;margin-left:20px}
+.bsw{width:220px;height:120px;border-radius:60px;background:#ABABAB;position:relative;flex:none}
+.bsw i{position:absolute;left:12px;top:12px;width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.f.on .bsw{animation:bswbg .3s ease .7s forwards}
+.f.on .bsw i{animation:bswk .45s var(--spring) .6s forwards}
+@keyframes bswbg{to{background:#111}}
+@keyframes bswk{to{transform:translateX(100px);background:var(--y)}}
+</style></head><body>
+<div id="stage"><div id="prog"><i></i></div><div id="pnum"></div><div id="face"></div>
+<!-- 1 표지 -->
+<section class="f dark" data-steps="1">
+ <div class="abs c" style="left:0;right:0;top:300px;font-size:96px;font-weight:900;line-height:1.35;white-space:nowrap">글마다 따로 하던 다섯 단계를,<br><span style="color:#FFE04D">폰에 일기 말하기</span> 하나로</div>
+ <div class="abs c" style="left:0;right:0;top:650px;font-size:40px;font-weight:700;color:#aaa">아루나 · AI 온보딩 전문가</div>
+</section>
+
+<!-- 2 소개 한 방 -->
+<section class="f" data-steps="1">
+ <h1>안녕하세요, 아루나예요</h1>
+ <div class="abs c" style="left:0;right:0;top:330px;font-size:150px;font-weight:900;white-space:nowrap" ><span class="hl">AI 온보딩</span> 전문가</div>
+ <div class="abs c" style="left:0;right:0;top:560px;font-size:50px;font-weight:700;color:#555;white-space:nowrap">팀이 AI를 일에 들이는 AX(AI 전환)를 돕고 있어요</div>
+</section>
+
+<!-- 3 반복되던 일: 동사 = 쌓인다 → 처진다. 칸1 다섯 일이 차례로 톡, 칸2 전부 회색으로 처지고 기욺 -->
+<section class="f" data-steps="2">
+ <h1>글 한 편마다, 할 일이 다섯 개</h1>
+ <div style="--d:0s;left:150px" class="task ai" data-k="1:|2:transform:translateY(34px) rotate(-3deg);filter:grayscale(1);opacity:.35"><b>1</b>일기 쓰기<i class="pc"></i></div>
+ <div style="--d:.12s;left:480px" class="task ai" data-k="1:|2:transform:translateY(20px) rotate(2deg);filter:grayscale(1);opacity:.35;transition-delay:.08s"><b>2</b>소재 고르기<i class="pc"></i></div>
+ <div style="--d:.24s;left:810px" class="task ai" data-k="1:|2:transform:translateY(40px) rotate(-2deg);filter:grayscale(1);opacity:.35;transition-delay:.16s"><b>3</b>글 쓰기<i class="pc"></i></div>
+ <div style="--d:.36s;left:1140px" class="task ai" data-k="1:|2:transform:translateY(26px) rotate(4deg);filter:grayscale(1);opacity:.35;transition-delay:.24s"><b>4</b>그림 넣기<i class="pc"></i></div>
+ <div style="--d:.48s;left:1470px" class="task ai" data-k="1:|2:transform:translateY(38px) rotate(-4deg);filter:grayscale(1);opacity:.35;transition-delay:.32s"><b>5</b>올리기<i class="pc"></i></div>
+ <div class="abs c af" style="--d:.9s;left:0;right:0;top:640px;font-size:44px;font-weight:800;color:#6A6A6A" data-k="1:|2:x">다섯 개 다, 컴퓨터 앞에 앉아서</div>
+ <div class="abs c bigq" data-k="2:transform:translateY(60px);opacity:0|2:transition-delay:.5s">「컴퓨터 앞에 앉아야 돌아가니까<br><span class="hl">손이 안 갔어요.</span> 저는 폰이 편하거든요.」</div>
+</section>
+
+<!-- 4 나한테 왜: 동사 = 해 본 일이 글 쪽으로 가다 튕겨 나온다 -->
+<section class="f" data-steps="1">
+ <h1>해 본 일은 많은데, 글로 안 남았어요</h1>
+ <div class="abs" style="left:120px;top:200px;font-size:40px;font-weight:800;color:#6A6A6A">해 본 일</div>
+ <div class="job" style="left:120px;top:270px">작업 1</div>
+ <div class="job" style="left:120px;top:390px">작업 2</div>
+ <div class="job" style="left:120px;top:510px">작업 3</div>
+ <div class="abs" style="left:520px;top:270px"><div class="m-bounce" data-go="1" style="--d:.6s;--dx:620px;--dy:60px"><div class="job" style="position:relative;left:0;top:0;background:#FFE04D">작업 4</div></div></div>
+ <div class="win" style="left:1120px;top:200px;width:620px;height:520px"><div class="bar"><span class="ttl">내 블로그</span><span class="wc"><i></i><i></i><i></i></span></div><div class="body" style="padding:40px">
+   <div style="font-size:34px;font-weight:900;margin-bottom:26px">새 글</div>
+   <div class="ghost"></div><div class="ghost" style="width:70%"></div><div class="ghost"></div><div class="ghost" style="width:55%"></div>
+   <div class="abs c" style="left:0;right:0;top:330px;font-size:40px;font-weight:800;color:#ABABAB">일기가 없으면, 비어 있음</div>
+ </div></div>
+ <div class="cap" style="font-size:40px">「이번 달에도 벌써 작업한 것들이 많은데 <span class="hl">일기를 못 써서</span> 지금 사례를 못 쓰는 것들이 많아」</div>
+</section>
+
+<!-- 5 너무 쉽게: 글 장 -->
+<section class="f" data-steps="1">
+ <div class="abs c" style="left:0;right:0;top:250px;font-size:60px;font-weight:800;color:#6A6A6A">그런데 너무 쉽게 됐어요</div>
+ <div class="abs c ai" style="--d:.4s;left:0;right:0;top:370px;font-size:120px;font-weight:900;line-height:1.3;white-space:nowrap">내가 쉽게 만들면,<br><span class="hl">누구나</span> 쉽게 만든다</div>
+ <div class="abs c af" style="--d:1.6s;left:0;right:0;top:720px;font-size:56px;font-weight:800">그럼 뭘 해야 남을까?</div>
+</section>
+
+<!-- 6 다섯 걸음: 사례글 움직이는 그림을 칸마다 처음부터 재생 -->
+<section class="f wipe" data-steps="5">
+ <h1>다섯 걸음으로 찾은 답</h1>
+ <div class="scr"><iframe data-scenes="1,2,3,4,5" tabindex="-1"></iframe></div>
+ <div class="side" data-k="1:|2:x"><b>걸음 1</b>글 한두 편으로는<br>승부가 안 나요</div>
+ <div class="side" data-k="2:|3:x"><b>걸음 2</b>그 많은 글은<br>AI가 먼저 걸러요</div>
+ <div class="side" data-k="3:|4:x"><b>걸음 3</b>AI가 고르는 건<br>직접 해 본 글</div>
+ <div class="side" data-k="4:|5:x"><b>걸음 4</b>직접 해 본 일이<br>매일 적히는 곳,<br>일기</div>
+ <div class="side" data-k="5:"><b>걸음 5</b>글 한 편은<br>가장 작은 단위.<br>묶여서 숲이 돼요</div>
+</section>
+
+<!-- 7 단타 말고 포트폴리오: 동사 = 하나는 반짝하고 사라지고, 하나는 쌓여 자란다 -->
+<section class="f" data-steps="1">
+ <h1>단타 말고 포트폴리오</h1>
+ <div class="pf sag" style="--d:1.6s;left:150px">
+   <div class="pt">단타</div>
+   <div class="one">뜨는 키워드로<br>글 한 편</div>
+ </div>
+ <div class="pf ap" style="--d:.8s;left:1000px;border-color:#111">
+   <div class="pt">포트폴리오</div>
+   <div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div style="font-size:38px;font-weight:800;margin-top:22px">해 본 걸 매일 쌓고 묶기</div>
+ </div>
+ <div class="cap af" style="--d:2.2s">키워드는 잡는 순간 끝나지만, <span class="hl">나무는 심은 날부터 자라요</span></div>
+</section>
+
+<!-- 8 흐름: 칸1 네 칸이 차례로 이어짐, 칸2 사람 몫 네 가지 -->
+<section class="f wipe" data-steps="2">
+ <h1>만든 흐름은 하나</h1>
+ <div class="node ai" style="--d:0s;left:110px">일기<small>폰에 말로</small></div>
+ <div style="--d:.3s;left:520px" class="arr ag"></div>
+ <div class="node ai" style="--d:.45s;left:560px">소재<small>후보 3~5개</small></div>
+ <div style="--d:.75s;left:970px" class="arr ag"></div>
+ <div class="node ai" style="--d:.9s;left:1010px">글<small>내 사이트에</small></div>
+ <div style="--d:1.2s;left:1420px" class="arr ag"></div>
+ <div class="node ai" style="--d:1.35s;left:1460px">영상<small>글이 곧 대본</small></div>
+ <div class="abs" style="left:110px;top:520px;font-size:38px;font-weight:800;color:#6A6A6A" data-k="2:opacity:0|2:">사람이 하는 일은 네 가지뿐</div>
+ <div class="hand" style="left:110px"  data-k="2:transform:scale(.4);opacity:0|2:transition-delay:.2s">말하기</div>
+ <div class="hand" style="left:420px"  data-k="2:transform:scale(.4);opacity:0|2:transition-delay:.35s">고르기</div>
+ <div class="hand" style="left:730px"  data-k="2:transform:scale(.4);opacity:0|2:transition-delay:.5s">고치게 하기</div>
+ <div class="hand" style="left:1040px" data-k="2:transform:scale(.4);opacity:0|2:transition-delay:.65s">「올려」</div>
+ <div class="cap" data-k="1:|2:x">일기 → 소재 → 글 → 영상</div>
+ <div class="cap" data-k="2:transition-delay:.9s">나머지는 AI가 해요</div>
+</section>
+
+<!-- 9 선순환 -->
+<section class="f" data-steps="1">
+ <h1>만들수록 서로 좋아졌어요</h1>
+ <div class="scr"><iframe data-scenes="L" tabindex="-1"></iframe></div>
+ <div class="side" style="font-size:40px;line-height:1.5"><b>선순환</b>영어 앱 → 영상<br>영상 → 블로그 그림<br>장표 → 움직이는 그림<br>그림 + 글 → 다시 영상<span style="display:block;margin-top:26px;font-size:32px;color:#6A6A6A">이 장표도 그 스킬로</span></div>
+</section>
+
+<!-- 10 막혔던 곳: 칸마다 옛 방식에 줄이 그어지고 바뀐 방식이 톡 -->
+<section class="f wipe" data-steps="3">
+ <h1>막혔던 곳</h1>
+ <div class="row ai" style="top:250px">
+   <div class="old">컴퓨터 앞 흐름은 안 씀<i class="st ag" style="--d:.7s;width:100%"></i></div>
+   <div class="new ai" style="--d:1.1s">→ 폰에 말로 하는 일기</div>
+ </div>
+ <div class="row" style="top:450px" data-k="2:transform:translateY(60px);opacity:0|2:">
+   <div class="old">장표가 28판까지<i class="st" data-k="2:width:0|2:width:100%;transition-delay:.7s"></i></div>
+   <div class="new" data-k="2:transform:translateX(-40px);opacity:0|2:transition-delay:1.1s">→ 정지 그림 먼저, 움직임은 마지막</div>
+ </div>
+ <div class="row" style="top:650px" data-k="3:transform:translateY(60px);opacity:0|3:">
+   <div class="old" style="color:#111">일기를 안 쓰면 다 멈춤</div>
+   <div class="new todo" data-k="3:transform:translateX(-40px);opacity:0|3:transition-delay:.8s">→ AI와 나눈 대화를 입구로 <small>아직</small></div>
+ </div>
+</section>
+
+<!-- 11 달라진 것 -->
+<section class="f" data-steps="1">
+ <h1>뭐가 달라졌나</h1>
+ <div class="cmp ai" style="--d:0s;top:200px"><span class="k">글 한 편</span><span class="b">따로 앉아 처음부터</span><span class="a">말하면 소재 후보 3~5개</span></div>
+ <div class="cmp ai" style="--d:.3s;top:330px"><span class="k">블로그</span><span class="b">쌓이지 않음</span><span class="a">내 사이트에 18편 + 모음 글 1편</span></div>
+ <div class="cmp ai" style="--d:.6s;top:460px"><span class="k">영상</span><span class="b">없음</span><span class="a">유튜브 롱폼과 쇼츠</span></div>
+ <div class="cmp ai" style="--d:.9s;top:590px"><span class="k">설명 그림</span><span class="b">장표 28판</span><span class="a">움직이는 그림 6장</span></div>
+</section>
+
+<!-- 12 월요일 첫 일: 스위치가 켜짐 -->
+<section class="f wipe" data-steps="1">
+ <div class="abs c" style="left:0;right:0;top:170px;font-size:56px;font-weight:800;color:#6A6A6A">돌아가서, 월요일 첫 일</div>
+ <div class="abs" style="left:0;right:0;top:290px;display:flex;justify-content:center;align-items:center;gap:60px">
+   <div class="bsw"><i></i></div>
+   <div style="font-size:120px;font-weight:900;white-space:nowrap;line-height:1.25">멈춘 일기 처리<br><span class="hl">다시 켜기</span></div>
+ </div>
+ <div class="abs c af" style="--d:1.4s;left:0;right:0;top:640px;font-size:44px;font-weight:800">입구가 열려야 뒤가 다 돌아요</div>
+ <div class="abs c af" style="--d:2s;left:0;right:0;top:730px;font-size:34px;font-weight:700;color:#6A6A6A">그다음 · 대화를 입구로 넓히기 · 두 번째 모음 글</div>
+</section>
+
+<!-- 13 감사합니다 -->
+<section class="f dark" data-steps="1">
+ <div class="abs c" style="left:0;right:0;top:330px;font-size:110px;font-weight:900">감사합니다</div>
+ <div class="abs c" style="left:0;right:0;top:530px;font-size:44px;font-weight:700;color:#FFE04D">우리 팀에 AI를 어디서부터 들일까?</div>
+ <div class="abs c" style="left:0;right:0;top:610px;font-size:34px;font-weight:600;color:#aaa">AI 온보딩 전문가 아루나 · aluna-site.vercel.app/enterprise</div>
+</section>
+
+</div>
+<script type="text/plain" id="umz"><!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>사례글 8판 움짤<\/title>
+<!--
+  사례글 8판 걸음 그림 1~5 + 고리(L). 강의 장표 스킬 v6 「9-2. 모션 그래픽 방식」대로.
+  주소: 움짤8.html?s=1  (재생) / 움짤8.html?s=1&t=2400 (2.4초에서 멈춤, 캡처용)
+  글 카드 제목은 전부 지어낸 예시.
+-->
+<style>
+:root{
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-in:cubic-bezier(.7,0,.84,0);
+  --spring:linear(0,.11,.342,.587,.791,.934,1.018,1.057,1.065,1.056,1.04,1.025,1.012,1.003,.998,1);
+  --spring-soft:linear(0,.145,.415,.668,.85,.958,1.012,1.029,1.029,1.022,1.013,1.007,1.002,1);
+  --spring-pop:linear(0,.116,.372,.655,.894,1.057,1.14,1.159,1.136,1.094,1.049,1.013,.988,.977,.985,1);
+  --y:#FFE04D; --ink:#111; --g2:#d6d6d6; --g3:#ABABAB; --g4:#6A6A6A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;background:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);overflow:hidden}
+.sc{position:absolute;inset:0;display:none}
+.sc.on{display:block}
+.a{position:absolute}
+.world{position:absolute;inset:0;transform-origin:50% 60%}
+
+/* 박자 글: 머리말 + 핵심 말. 박자마다 바뀐다 */
+.cap{position:absolute;left:96px;top:54px;white-space:nowrap}
+.cap .hd{font-size:58px;font-weight:700;color:var(--g4);letter-spacing:-1px}
+.cap .mn{font-size:112px;font-weight:900;letter-spacing:-3px;line-height:1.1;margin-top:6px}
+.hl{background:linear-gradient(var(--y),var(--y)) 0 88%/0 42% no-repeat;animation:hl .4s var(--ease-out) var(--h,.5s) forwards}
+@keyframes hl{to{background-size:100% 42%}}
+
+/* 들어오고 나가기 */
+.in-up{animation:inUp .6s var(--spring) var(--d,0s) both}
+@keyframes inUp{from{transform:translateY(var(--from,60px));opacity:0}to{opacity:1}}
+.pop{animation:pop .55s var(--spring-pop) var(--d,0s) both}
+@keyframes pop{from{transform:scale(0)}}
+.out{animation:out .3s var(--ease-in) var(--o,0s) forwards}
+@keyframes out{to{opacity:0;transform:translateY(-36px)}}
+.capin{animation:capin .5s var(--spring-soft) var(--d,0s) both}
+@keyframes capin{from{opacity:0;transform:translateY(50px)}}
+.capx{animation:capin .5s var(--spring-soft) var(--d,0s) both,out .3s var(--ease-in) var(--o,99s) forwards}
+.dim{animation:dim .35s var(--ease-out) var(--m,0s) forwards}
+@keyframes dim{to{opacity:.25}}
+@keyframes show{to{opacity:1}}
+@keyframes fillY{to{fill:#FFE04D}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .45s var(--ease-out) var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg.ov{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+svg.ov path{fill:none;stroke:var(--ink);stroke-width:8;stroke-linecap:round}
+
+/* 글 카드(블로그 글 모양) */
+.card{position:absolute;width:300px;height:196px;background:#fff;border:5px solid var(--ink);border-radius:22px;box-shadow:0 22px 48px rgba(0,0,0,.13);padding:22px 24px;overflow:hidden}
+.card b{display:block;font-size:34px;font-weight:900;line-height:1.2;letter-spacing:-1px;white-space:nowrap}
+.card i{display:block;height:12px;border-radius:6px;background:var(--g2);margin-top:16px}
+.card i+i{width:78%}
+.card.me{border-color:var(--ink);box-shadow:0 0 0 14px var(--y),0 22px 48px rgba(0,0,0,.13)}
+
+/* 창 */
+.win{position:absolute;background:#fff;border:5px solid var(--ink);border-radius:30px;overflow:hidden;box-shadow:0 22px 48px rgba(0,0,0,.13)}
+.win .bar{height:80px;background:#f1f1f1;border-bottom:4px solid var(--g2);display:flex;align-items:center;padding:0 28px;font-size:44px;font-weight:800;color:#444;gap:16px}
+.win .bar:before{content:"";width:22px;height:22px;border-radius:50%;background:#ccc;box-shadow:34px 0 #ccc,68px 0 #ccc;margin-right:84px}
+
+/* 폰 */
+.phone{position:absolute;width:330px;height:620px;border:10px solid var(--ink);border-radius:56px;background:#fff;box-shadow:0 22px 48px rgba(0,0,0,.13);padding:70px 26px 30px}
+.phone:before{content:"";position:absolute;left:50%;top:18px;width:110px;height:26px;border-radius:13px;background:var(--ink);transform:translateX(-50%)}
+.ans{height:120px;border:5px solid var(--ink);border-radius:22px;margin-bottom:22px;padding:18px 20px;background:#fff}
+.ans i{display:block;height:14px;border-radius:7px;background:var(--ink);width:80%}
+.ans i+i{background:var(--g2);width:60%;margin-top:18px}
+.flash{animation:flash .5s var(--ease-out) var(--d,0s) both}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--y),0 22px 48px rgba(0,0,0,.13)}40%{box-shadow:0 0 0 26px var(--y),0 22px 48px rgba(0,0,0,.13)}100%{box-shadow:0 0 0 12px var(--y),0 22px 48px rgba(0,0,0,.13)}}
+
+/* 칩 */
+.chip{position:absolute;height:118px;padding:0 44px;border:6px solid var(--ink);border-radius:60px;background:#fff;display:flex;align-items:center;font-size:72px;font-weight:900;white-space:nowrap}
+.pick{animation:pick .5s var(--spring-pop) var(--d,0s) both}
+@keyframes pick{from{background:#fff;box-shadow:0 0 0 0 var(--y)}to{background:var(--y);box-shadow:0 0 0 14px var(--y);transform:scale(1.08)}}
+
+/* ---------- 1 ---------- */
+#s1 .rain{animation:rain .55s var(--spring) var(--d,0s) both}
+@keyframes rain{from{transform:translateY(-1300px) rotate(var(--r0,0deg))}to{transform:rotate(var(--r,0deg))}}
+#s1 .world{animation:pull .9s var(--ease-out) 3.1s forwards}
+@keyframes pull{to{transform:scale(.86)}}
+
+/* ---------- 2 ---------- */
+.suck{animation:suck .55s var(--ease-in) var(--d,0s) forwards}
+@keyframes suck{to{transform:translate(var(--tx),var(--ty)) scale(.15) rotate(20deg);opacity:0}}
+.funnel{fill:#fff;stroke:var(--ink);stroke-width:8}
+
+/* ---------- 3 ---------- */
+.fwd{animation:fwd .8s var(--ease-out) var(--d,0s) forwards}
+@keyframes fwd{to{transform:translate(var(--fx,0),var(--fy,0)) scale(1.14);box-shadow:0 0 0 14px var(--y),0 30px 60px rgba(0,0,0,.18)}}
+.back{animation:back .8s var(--ease-out) var(--d,0s) forwards}
+@keyframes back{to{transform:translate(var(--bx,0),40px) scale(.84);opacity:.25}}
+
+/* ---------- 4 ---------- */
+.cal{position:absolute;width:420px;height:420px;border:6px solid var(--ink);border-radius:34px;background:#fff;overflow:hidden;box-shadow:0 22px 48px rgba(0,0,0,.13)}
+.cal .top{height:96px;background:var(--ink);color:#fff;font-size:48px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cal .day{position:absolute;left:0;right:0;top:110px;height:300px;display:flex;align-items:center;justify-content:center;font-size:200px;font-weight:900;letter-spacing:-6px}
+.dayin{animation:dayin .35s var(--spring-soft) var(--d,0s) both,out .25s var(--ease-in) var(--o,99s) forwards}
+@keyframes dayin{from{transform:translateY(300px)}}
+.page{position:absolute;width:300px;height:110px;border:5px solid var(--ink);border-radius:18px;background:#fff;padding:18px 22px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.page b{font-size:34px;font-weight:900}
+.page i{display:inline-block;height:12px;width:120px;border-radius:6px;background:var(--g2);margin-left:18px;vertical-align:middle}
+.fly{animation:fly .55s var(--ease-out) var(--d,0s) both}
+@keyframes fly{from{transform:translate(var(--fx),var(--fy)) scale(.6);opacity:0}}
+.grow{transform-origin:50% 100%;animation:grow .5s var(--spring) var(--d,0s) both}
+@keyframes grow{from{transform:scaleY(var(--g0,.2))}to{transform:scaleY(var(--g1,1))}}
+.leaf{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s var(--spring-pop) var(--d,0s) both}
+
+/* ---------- 5 ---------- */
+.mv{animation:mv .7s var(--spring) var(--d,0s) both}
+@keyframes mv{from{transform:translate(var(--mx),var(--my)) rotate(var(--mr,0deg))}}
+.mini{position:absolute;width:190px;height:124px;background:#fff;border:5px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.12)}
+.mini:before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:var(--band)}
+.mini i{position:absolute;left:20px;right:30px;top:52px;height:12px;border-radius:6px;background:var(--g2)}
+.mini i+i{top:80px;right:70px}
+.toc{position:absolute;width:300px;padding:20px 26px;border:6px solid var(--ink);border-radius:24px;background:#fff;box-shadow:0 0 0 12px var(--y),0 22px 48px rgba(0,0,0,.13)}
+.toc b{display:block;font-size:46px;font-weight:900}
+.toc i{display:block;height:12px;border-radius:6px;background:var(--ink);margin-top:14px;width:86%}
+#s5 .world{animation:pull5 .9s var(--ease-out) 5.6s forwards}
+@keyframes pull5{to{transform:scale(.84) translateY(40px)}}
+.tree{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s var(--spring) var(--d,0s) both;--g0:0;--g1:1}
+
+/* ---------- L ---------- */
+.node{position:absolute;width:400px;height:150px;margin:-75px 0 0 -200px;border:6px solid var(--g3);border-radius:32px;background:#fff;color:var(--g3);display:flex;align-items:center;justify-content:center;font-size:66px;font-weight:900;white-space:nowrap}
+.lit{animation:lit .5s var(--spring-pop) var(--d,0s) both}
+@keyframes lit{to{border-color:var(--ink);color:var(--ink);background:var(--y);box-shadow:0 0 0 12px var(--y)}}
+.lit2{animation:lit .5s var(--spring-pop) var(--d,0s) both,unlit .4s var(--ease-out) var(--u,99s) forwards}
+@keyframes unlit{from{border-color:var(--ink);color:var(--ink);background:var(--y);box-shadow:0 0 0 12px var(--y)}to{border-color:var(--ink);color:var(--ink);background:#fff;box-shadow:none}}
+.ring{fill:none;stroke:var(--g2);stroke-width:8}
+.dot{fill:var(--y);stroke:var(--ink);stroke-width:5}
+.core{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900}
+.bump{animation:bump .8s var(--spring-pop) var(--d,0s) both}
+@keyframes bump{to{transform:scale(1.25)}}
+<\/style><\/head><body>
+
+<!-- 1 글 한두 편으로는 안 돼 -->
+<div class="sc" id="s1">
+  <div class="world">
+    <div id="rain1"><\/div>
+    <div class="card me a" style="left:810px;top:520px;z-index:1"><b>내 글<\/b><i><\/i><i><\/i><\/div>
+    <div id="rain2"><\/div>
+  <\/div>
+  <div class="cap capx" style="--o:2.9s"><div class="hd">AI 덕분에<\/div><div class="mn">글 쓰기가 <span class="hl" style="--h:.6s">쉬워졌어<\/span><\/div><\/div>
+  <div class="cap capin" style="--d:3.3s"><div class="hd">그러니<\/div><div class="mn"><span class="hl" style="--h:3.9s">한두 편<\/span>으로는 안 돼<\/div><\/div>
+<\/div>
+
+<!-- 2 AI가 먼저 걸러 -->
+<div class="sc" id="s2">
+  <div id="pile2"><\/div>
+  <div class="win in-up" style="left:640px;top:300px;width:620px;height:150px;--d:.3s;--from:-500px;z-index:5"><div class="bar">AI 검색<\/div><\/div>
+  <svg class="ov" style="z-index:4"><path class="funnel" d="M660 450 L1240 450 L1010 690 L1010 800 L890 800 L890 690 Z" style="opacity:0;animation:show .4s var(--ease-out) .6s forwards"/><\/svg>
+  <svg class="ov" style="z-index:4"><path class="draw" pathLength="1" style="--d:3.6s" d="M1010 745 C 1180 745, 1260 640, 1400 610"/><\/svg>
+  <div class="phone" style="left:1440px;top:300px" id="ph2">
+    <div class="ans pop" style="--d:4.0s"><i><\/i><i><\/i><\/div>
+    <div class="ans pop" style="--d:4.15s"><i><\/i><i><\/i><\/div>
+    <div class="ans pop" style="--d:4.3s"><i><\/i><i><\/i><\/div>
+  <\/div>
+  <div class="cap capx" style="--o:3.4s"><div class="hd">사람이 다 볼 수 없으니<\/div><div class="mn"><span class="hl" style="--h:1.0s">AI가 먼저<\/span> 걸러<\/div><\/div>
+  <div class="cap capin" style="--d:3.8s"><div class="hd">폰 화면에는<\/div><div class="mn">거른 <span class="hl" style="--h:4.5s">몇 줄<\/span>만 와<\/div><\/div>
+<\/div>
+
+<!-- 3 직접 해 본 글 -->
+<div class="sc" id="s3">
+  <div class="chip" style="left:150px;top:330px" id="c3a">경험<\/div>
+  <div class="chip dim" style="left:460px;top:330px;--m:1.0s">전문성<\/div>
+  <div class="chip dim" style="left:850px;top:330px;--m:1.08s">권위<\/div>
+  <div class="chip dim" style="left:1160px;top:330px;--m:1.16s">신뢰<\/div>
+  <div class="card back" style="left:250px;top:600px;width:640px;height:330px;--d:4.0s;--bx:-40px"><b style="font-size:54px">키워드만 채운 글<\/b><i><\/i><i><\/i><i style="width:60%"><\/i><\/div>
+  <div class="card fwd" style="left:1030px;top:600px;width:640px;height:330px;--d:4.0s;--fx:-90px;--fy:-10px"><b style="font-size:54px">직접 해 본 글<\/b><i><\/i><i><\/i><i style="width:60%"><\/i><\/div>
+  <svg class="ov"><path class="draw" pathLength="1" style="--d:4.6s" d="M280 455 C 280 540, 700 520, 940 640"/><\/svg>
+  <div class="cap capx" style="--o:3.6s"><div class="hd">AI가 글을 고를 때<\/div><div class="mn">맨 앞은 <span class="hl" style="--h:1.2s">경험<\/span><\/div><\/div>
+  <div class="cap capin" style="--d:4.0s"><div class="hd">그래서 앞으로 나오는 건<\/div><div class="mn"><span class="hl" style="--h:4.8s">직접 해 본<\/span> 글<\/div><\/div>
+<\/div>
+
+<!-- 4 일기 -->
+<div class="sc" id="s4">
+  <div class="cal" style="left:150px;top:420px"><div class="top">오늘<\/div><div id="days4"><\/div><\/div>
+  <div id="pages4"><\/div>
+  <svg class="ov" id="tree4"><\/svg>
+  <svg class="ov"><path class="draw" pathLength="1" style="--d:5.4s;stroke-width:10" d="M990 600 C 1150 600, 1220 600, 1330 600"/><path class="draw" pathLength="1" style="--d:5.8s;stroke-width:10" d="M1300 570 L1335 600 L1300 630"/><\/svg>
+  <div class="a in-up" style="left:640px;top:1000px;font-size:52px;font-weight:900;--d:5.4s">일기<\/div>
+  <div class="a in-up" style="left:1580px;top:930px;font-size:52px;font-weight:900;--d:5.6s">내 나무<\/div>
+  <div class="cap capx" style="--o:4.9s"><div class="hd">하루에 한 장<\/div><div class="mn">해 본 일이 <span class="hl" style="--h:1.0s">매일<\/span> 쌓여<\/div><\/div>
+  <div class="cap capin" style="--d:5.3s"><div class="hd">매일 쌓이면<\/div><div class="mn"><span class="hl" style="--h:5.9s">해 본 것<\/span>에서 자라<\/div><\/div>
+<\/div>
+
+<!-- 5 숲 -->
+<div class="sc" id="s5">
+  <div class="world">
+    <svg class="ov" id="trees5" style="z-index:0"><\/svg>
+    <svg class="ov" style="z-index:0"><path class="draw" pathLength="1" style="--d:6.0s;stroke-width:10" d="M552 400 L 798 400"/><path class="draw" pathLength="1" style="--d:6.2s;stroke-width:10" d="M1122 400 L 1368 400"/><\/svg>
+    <div id="minis5"><\/div>
+    <div class="toc pop" style="left:240px;top:330px;--d:3.4s"><b>목차<\/b><i><\/i><i style="width:60%"><\/i><\/div>
+    <div class="toc pop" style="left:810px;top:330px;--d:3.55s"><b>목차<\/b><i><\/i><i style="width:60%"><\/i><\/div>
+    <div class="toc pop" style="left:1380px;top:330px;--d:3.7s"><b>목차<\/b><i><\/i><i style="width:60%"><\/i><\/div>
+  <\/div>
+  <div class="cap capx" style="--o:2.9s"><div class="hd">글 한 편은<\/div><div class="mn"><span class="hl" style="--h:.8s">가장 작은<\/span> 단위<\/div><\/div>
+  <div class="cap capx" style="--d:3.2s;--o:5.5s"><div class="hd">같은 주제끼리<\/div><div class="mn">묶고 <span class="hl" style="--h:3.8s">목차<\/span>를 달아<\/div><\/div>
+  <div class="cap capin" style="--d:5.8s"><div class="hd">묶음이 이어지면<\/div><div class="mn"><span class="hl" style="--h:6.4s">숲<\/span>이 돼<\/div><\/div>
+<\/div>
+
+<!-- L 선순환 -->
+<div class="sc" id="sL">
+  <svg class="ov"><circle class="ring" cx="1180" cy="640" r="300"/>
+    <path class="draw" pathLength="1" style="--d:.8s" d="M505 450 C 640 420, 820 350, 975 345"/>
+    <path class="draw" pathLength="1" style="--d:2.4s" d="M1300 380 A 300 300 0 0 1 1480 600"/>
+    <path class="draw" pathLength="1" style="--d:3.5s" d="M1440 820 A 300 300 0 0 1 1220 940"/>
+    <path class="draw" pathLength="1" style="--d:4.6s" d="M1000 900 A 300 300 0 0 1 880 680"/>
+    <path class="draw" pathLength="1" style="--d:5.7s" d="M900 520 A 300 300 0 0 1 1020 380"/>
+    <g id="dotsL"><\/g>
+  <\/svg>
+  <div class="core" style="left:1180px;top:640px" id="coreL">숲<\/div>
+  <div class="node lit2" style="left:300px;top:470px;--d:.4s;--u:1.7s">영어 앱<\/div>
+  <div class="node lit2" style="left:1180px;top:340px;--d:1.4s;--u:2.6s" id="nV">영상<\/div>
+  <div class="node lit2" style="left:1500px;top:720px;--d:2.8s;--u:3.8s;width:440px;margin-left:-220px">블로그 그림<\/div>
+  <div class="node lit2" style="left:1180px;top:960px;--d:3.9s;--u:4.9s">장표 스킬<\/div>
+  <div class="node lit2" style="left:860px;top:720px;--d:5.0s;--u:6.0s;width:460px;margin-left:-230px">움직이는 그림<\/div>
+  <div class="cap capx" style="--o:1.9s"><div class="hd">시작은 곁가지<\/div><div class="mn">영어 앱이 <span class="hl" style="--h:1.5s">영상<\/span>을 불렀어<\/div><\/div>
+  <div class="cap capx" style="--d:2.3s;--o:6.4s"><div class="hd">하나를 만들면<\/div><div class="mn">다른 게 <span class="hl" style="--h:2.9s">좋아져<\/span><\/div><\/div>
+  <div class="cap capin" style="--d:6.8s"><div class="hd">계속 돌면<\/div><div class="mn"><span class="hl" style="--h:7.3s">숲<\/span>이 자라<\/div><\/div>
+<\/div>
+
+<script>
+const q=new URLSearchParams(location.search||location.hash.slice(1));
+const s=q.get('s')||'1';
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const titles=["AI 활용법 7가지","하루 10분 루틴","요즘 뜨는 툴","꼭 알아야 할 팁","월 100 버는 법","따라 하면 끝","무조건 되는 법","초보 가이드","이것만 알면","정리 끝판왕"];
+
+if(s==='1'){
+  const r1=document.getElementById('rain1'), r2=document.getElementById('rain2');
+  // 박자 1: 두 장
+  [[420,470,-6],[1190,500,5]].forEach(([x,y,r],k)=>r1.appendChild(el(`<div class="card rain" style="left:${x}px;top:${y}px;--r:${r}deg;--d:${.5+k*.35}s"><b>${titles[k]}<\/b><i><\/i><i><\/i><\/div>`)));
+  // 박자 2: 쏟아짐 (내 글을 덮는다)
+  for(let k=0;k<46;k++){
+    const x=-120+rnd()*2000, y=260+rnd()*760, r=(rnd()-.5)*30;
+    const tgt=(k%5===0)?r2:r1; // 일부는 내 글 위로
+    const x2=(k%5===0)? 700+rnd()*260 : x, y2=(k%5===0)? 430+rnd()*200 : y;
+    tgt.appendChild(el(`<div class="card rain" style="left:${x2}px;top:${y2}px;--r:${r}deg;--r0:${r*2}deg;--d:${3.0+k*0.045}s;z-index:${(k%5===0)?2:0}"><b>${titles[k%titles.length]}<\/b><i><\/i><i><\/i><\/div>`));
+  }
+}
+if(s==='2'){
+  const p=document.getElementById('pile2');
+  for(let k=0;k<30;k++){
+    const x=40+rnd()*520, y=430+rnd()*520, r=(rnd()-.5)*30;
+    const tx=(950-150-x)+'px', ty=(470-98-y)+'px';
+    p.appendChild(el(`<div class="card" style="left:${x}px;top:${y}px;transform:rotate(${r}deg);opacity:.18"><b>${titles[k%titles.length]}<\/b><i><\/i><i><\/i><\/div>`));
+    p.appendChild(el(`<div class="card suck" style="left:${x}px;top:${y}px;transform:rotate(${r}deg);--tx:${tx};--ty:${ty};--d:${1.0+k*0.075}s"><b>${titles[k%titles.length]}<\/b><i><\/i><i><\/i><\/div>`));
+  }
+  const ph=document.getElementById('ph2'); ph.classList.add('flash'); ph.style.setProperty('--d','4.0s');
+}
+if(s==='3'){
+  document.getElementById('c3a').classList.add('pick'); document.getElementById('c3a').style.setProperty('--d','.8s');
+}
+if(s==='4'){
+  const days=document.getElementById('days4'), pages=document.getElementById('pages4');
+  const T=[0,.6,1.5,2.3,3.0,3.6,4.1]; // 하루씩, 점점 빠르게
+  for(let k=0;k<7;k++){
+    const d=T[k], o=(k<6)?T[k+1]-.05:99;
+    days.appendChild(el(`<div class="day dayin" style="--d:${k?d:0}s;--o:${o}s">${k+1}일<\/div>`));
+    if(k>0) pages.appendChild(el(`<div class="page fly" style="left:640px;top:${880-(k-1)*118}px;--fx:-450px;--fy:${-(880-(k-1)*118)+560}px;--d:${d+.05}s"><b>${k}일<\/b><i><\/i><\/div>`));
+  }
+  // 나무: 줄기가 단계별로 자라고 잎이 붙는다
+  const tr=document.getElementById('tree4');
+  tr.innerHTML=`<rect id="trunk4" x="1450" y="380" width="44" height="600" rx="16" fill="#111"/>`;
+  const T2=[[0,.08],[.6,.08],[.95,.25],[1.5,.25],[1.85,.42],[2.3,.42],[2.6,.58],[3.0,.58],[3.3,.72],[3.6,.72],[3.85,.86],[4.1,.86],[4.4,1]];
+  const st=document.createElement('style');
+  st.textContent='#trunk4{transform-box:fill-box;transform-origin:50% 100%;animation:trunk 4.4s linear 0s both}@keyframes trunk{'+T2.map(([t,v])=>`${(t/4.4*100).toFixed(2)}%{transform:scaleY(${v})}`).join('')+'}';
+  document.head.appendChild(st);
+  const leaves=[[1395,840,95,1.0],[1550,740,95,1.9],[1395,640,95,2.65],[1550,550,90,3.35],[1405,465,85,3.9],[1472,370,100,4.45]];
+  leaves.forEach(([x,y,r,d])=>tr.insertAdjacentHTML('beforeend',`<circle class="leaf" cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#111" stroke-width="7" style="--d:${d}s;animation:pop .5s var(--spring-pop) ${d}s both, fillY .35s var(--ease-out) ${5.4+leaves.findIndex(l=>l[3]===d)*0.06}s forwards"/>`));
+}
+if(s==='5'){
+  const m=document.getElementById('minis5'), tr=document.getElementById('trees5');
+  const bands=['#FFE04D','#111','#ABABAB'];
+  const gx=[390,960,1530];
+  for(let k=0;k<12;k++){
+    const g=k%3, j=Math.floor(k/3);
+    const fx=gx[g]-95+(j%2?50:-50), fy=560+j*70;
+    const sx=60+rnd()*1700, sy=300+rnd()*650;
+    m.appendChild(el(`<div class="mini mv" style="left:${fx}px;top:${fy}px;--band:${bands[g]};--mx:${sx-fx}px;--my:${sy-fy}px;--mr:${(rnd()-.5)*50}deg;--d:${.4+k*.1}s;z-index:${j}"><i><\/i><i><\/i><\/div>`));
+  }
+  // 첫 장면: 흩어진 모습이 보이게 (mv는 both라 0초에 시작점)
+  gx.forEach((x,i)=>tr.insertAdjacentHTML('beforeend',
+    `<g class="tree" style="--d:${6.3+i*.15}s"><rect x="${x-22}" y="700" width="44" height="300" rx="14" fill="#d6d6d6"/><circle cx="${x}" cy="560" r="290" fill="#f4f4f2" stroke="#d6d6d6" stroke-width="6"/><\/g>`));
+}
+if(s==='L'){
+  const g=document.getElementById('dotsL');
+  for(let k=0;k<6;k++) g.insertAdjacentHTML('beforeend',`<circle class="dot" r="22" cx="0" cy="0" style="offset-path:path('M1180 340 A 300 300 0 1 1 1179.9 340');offset-rotate:0deg;animation:run 2.4s linear ${6.6+k*.4}s infinite both, capin .3s ${6.6+k*.4}s both"/>`);
+  const st=document.createElement('style');st.textContent=`@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}`;document.head.appendChild(st);
+  const c=document.getElementById('coreL'); c.classList.add('bump'); c.style.setProperty('--d','7.2s');
+  const v=document.getElementById('nV'); // 마지막에 영상 다시 켜짐
+  v.insertAdjacentHTML('afterend',`<div class="node lit" style="left:1180px;top:340px;--d:6.1s;z-index:3">영상<\/div>`);
+}
+document.getElementById('s'+s).classList.add('on');
+if(q.has('t')){
+  const t=+q.get('t');
+  document.body.offsetWidth;
+  document.getAnimations().forEach(a=>{a.pause();a.currentTime=t;});
+}
+<\/script>
+<\/body><\/html>
+</script>
+<script>
+/* ---- 움직임 엔진 (바탕색 맞춤·data-in 포함) ---- */
+const BK='filter:blur(3px) saturate(.5);opacity:.45';
+function prep(el){el._b=el.getAttribute('style')||'';const m=[];
+ el.dataset.k.split('|').forEach(p=>{const c=p.indexOf(':');m.push([+p.slice(0,c),p.slice(c+1).replace(/\bBK\b/g,BK)])});el._m=m}
+function applyK(sec,st){sec.querySelectorAll('[data-k]').forEach(el=>{if(!el._m)prep(el);
+ let cur=null,vis=null,first=null;
+ for(const [k,v] of el._m){if(v.trim()!='x'&&first===null)first=v;if(k<=st){cur=v;if(v.trim()!='x')vis=v}}
+ let css;
+ if(cur===null)css=first+';opacity:0;pointer-events:none;transition-delay:0s';
+ else if(cur.trim()=='x')css=(vis??first)+';opacity:0;pointer-events:none;transition-delay:0s';
+ else css=cur;
+ el.style.cssText=el._b+';'+css})}
+const TT=new Map();
+function typeAll(sec,st){sec.querySelectorAll('[data-type]').forEach(el=>{const ts=+el.dataset.ts,t=el.dataset.type;
+ clearInterval(TT.get(el));
+ if(st<ts)el.textContent='';else if(st>ts)el.textContent=t;
+ else{let n=0;el.textContent='';TT.set(el,setInterval(()=>{n++;el.textContent=t.slice(0,n);if(n>=t.length)clearInterval(TT.get(el))},55))}})}
+const S=[...document.querySelectorAll('section.f')];let i=0,st=1,last=-1,fwd=false;
+const steps=s=>+(s.dataset.steps||1);
+function prog(){const tot=S.reduce((a,x)=>a+steps(x),0);let f=st;for(let j=0;j<i;j++)f+=steps(S[j]);
+ const p=document.getElementById('prog'),n=document.getElementById('pnum');
+ p.firstChild.style.width=(f/tot*100)+'%';n.innerHTML='<b>'+(i+1)+'</b> / '+S.length;
+ const h=i==0;p.classList.toggle('hide',h);n.classList.toggle('hide',h)}
+function show(){
+ const s=S[i],enter=last!==i;
+ if(enter)s.classList.add('noanim');
+ /* 장 넘김(.wipe): 앞 장에서 → 로 들어올 때만 한 번 */
+ s.classList.remove('in');if(enter&&fwd){void s.offsetWidth;s.classList.add('in')}fwd=false;
+ S.forEach((x,j)=>x.classList.toggle('on',j==i));
+ document.documentElement.style.background=document.body.style.background=getComputedStyle(s).backgroundColor; /* 창 비율이 16:9가 아니어도 남는 곳이 장 바탕색과 같게 */
+ applyK(s,st);
+ s.querySelectorAll('[data-on]').forEach(e=>e.classList.toggle('lit',st>=+e.dataset.on));
+ s.querySelectorAll('[data-now]').forEach(e=>e.classList.toggle('now',st==+e.dataset.now));
+ s.querySelectorAll('[data-go]').forEach(e=>{const g=+e.dataset.go,on=st>=g,was=e.classList.contains('go');
+  e.classList.toggle('go',on);
+  /* 그 칸에 막 들어왔으면 처음부터 한 번 / 이미 지난 칸이면 끝난 모습 / 그 칸 앞이면 처음 모습 */
+  if(on&&(enter||!was)){const end=enter&&st>g;e.getAnimations({subtree:true}).forEach(a=>{if(end)a.finish();else a.currentTime=0})}
+  else if(!on&&was)e.getAnimations({subtree:true}).forEach(a=>{a.currentTime=0})});
+ s.querySelectorAll('[data-in]').forEach(e=>{const [a,b]=e.dataset.in.split('-').map(Number);e.classList.toggle('now',st>=a&&st<=b)});
+ typeAll(s,st);
+ if(enter){void s.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.remove('noanim')))}
+ prog();last=i;history.replaceState(null,'','#'+(i+1)+'.'+st)}
+function next(){if(st<steps(S[i]))st++;else if(i<S.length-1){i++;st=1;fwd=true}show()}
+function prev(){if(st>1)st--;else if(i>0){i--;st=steps(S[i])}show()}
+function go(a,b){i=Math.max(0,Math.min(S.length-1,a-1));st=Math.max(1,Math.min(steps(S[i]),b||1));show()}
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);
+ document.getElementById('stage').style.transform='translate('+(innerWidth-1920*k)/2+'px,'+(innerHeight-1080*k)/2+'px) scale('+k+')'}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
+ if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ if(e.key=='f'||e.key=='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()});
+addEventListener('hashchange',()=>{const [a,b]=location.hash.slice(1).split('.');go(parseInt(a)||1,parseInt(b)||1)});
+if(location.search.includes('face'))document.body.classList.add('showface');
+/* 캡처 도구용: ?play = 한 칸 앞에서 → 를 누른 것처럼(#장.1 이면 앞 장 끝에서 → , 장 넘김도 보임) · &t=밀리초 = 그 순간에 멈춤 · ?end = 모든 움직임이 끝난 모습 */
+const Q=new URLSearchParams(location.search);
+/* 지금 칸에서 도는 동작인가: 가장 가까운 data-go 상자(또는 장 넘김 .in)가 켜졌을 때만 */
+function live(a){if(!(a instanceof CSSAnimation))return true;const g=a.effect.target.closest('[data-go],.in');return !!g&&(g.classList.contains('go')||g.classList.contains('in'))}
+function freeze(){document.body.offsetWidth;const T=Q.get('t'),A=document.getAnimations().filter(a=>a.playState!=='finished'&&live(a));
+ if(T!==null)A.forEach(a=>{a.pause();a.currentTime=+T});else if(Q.has('end'))A.forEach(a=>{try{a.finish()}catch(_){}})}
+{const [a,b]=location.hash.slice(1).split('.');const A=parseInt(a)||1,B=parseInt(b)||1;
+ if(Q.has('play')&&(B>1||A>1)){B>1?go(A,B-1):go(A-1,steps(S[A-2]));setTimeout(()=>{S[i].classList.remove('noanim');document.body.offsetWidth;document.getAnimations().forEach(a=>{if(live(a))try{a.finish()}catch(_){}});next();S[i].classList.remove('noanim');freeze()},200)}
+ else{go(A,B);if(Q.has('t')||Q.has('end'))setTimeout(()=>{S[i].classList.remove('noanim');freeze()},200)}}
+const UMT=document.getElementById('umz').textContent.replace(/<\\\//g,'</');
+function UMZ(p){return URL.createObjectURL(new Blob([UMT.replace('const q=new URLSearchParams(location.search||location.hash.slice(1));','const q=new URLSearchParams('+JSON.stringify(p)+');')],{type:'text/html'}))}
+/* ---- 이 발표 전용: 장 안의 움직이는 그림(움짤.html)을 칸마다 처음부터 재생 ---- */
+function scenes(){S.forEach((sec,j)=>sec.querySelectorAll('iframe[data-scenes]').forEach(f=>{
+  if(j!==i){if(f.dataset.cur){const n=f.cloneNode(false);n.removeAttribute('src');n.dataset.cur='';f.replaceWith(n)}return}
+  const list=f.dataset.scenes.split(','),want=list[Math.min(st,list.length)-1],key=want+'@'+st;
+  if(f.dataset.cur===key)return;const n=f.cloneNode(false);n.dataset.cur=key;
+  n.src=UMZ('s='+want+(Q.has('end')?'&t=9000':''));f.replaceWith(n)}))}
+{const _show=show;show=function(){_show();scenes()}}
+scenes();
+</script>
+</body></html>

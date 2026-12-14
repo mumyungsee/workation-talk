@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>프롬프터 (손으로 넘김)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+#top{position:fixed;left:0;right:0;top:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#111;border-bottom:1px solid #222;font-size:16px;color:#aaa;z-index:3}
+#num{color:#fff;font-weight:700;font-size:20px;min-width:74px}
+#sec{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dot{width:12px;height:12px;border-radius:50%;background:#555;flex:none}
+#dot.on{background:#3c3}
+#st{font-size:13px;min-width:44px}
+.btn{background:#222;color:#fff;border:1px solid #444;border-radius:8px;font-size:17px;padding:6px 12px}
+#main{position:absolute;top:52px;bottom:0;left:0;right:0;padding:24px 26px 0;overflow-y:auto}
+#label{font-size:calc(var(--fs)*.55);color:#7aa7ff;font-weight:700;margin-bottom:14px}
+.say{font-size:var(--fs);line-height:1.5;margin-bottom:.5em;word-break:keep-all}
+.say b{color:#ffd54a;font-weight:800}
+.cue{font-size:calc(var(--fs)*.55);color:#8a8a8a;margin:.2em 0 .6em;word-break:keep-all}
+.cue b{color:#bbb}
+.pause{color:#ff8a65;font-style:normal;font-size:.7em}
+#next{margin:26px 0 30px;padding-top:16px;border-top:1px dashed #333;color:#666;font-size:calc(var(--fs)*.5);line-height:1.45;word-break:keep-all}
+#next .say,#next .cue{font-size:inherit;color:#666;margin:0}
+#next .say b{color:#888}
+#next .t{color:#555;font-weight:700;margin-bottom:4px}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;display:none;padding:40px 28px;font-size:20px;line-height:1.7;color:#ddd}
+</style></head><body style="--fs:34px">
+<div id="top"><span id="num">00 / 50</span><span id="sec"></span><span id="dot"></span><span id="st">수동</span>
+<button class="btn" id="minus">가−</button><button class="btn" id="plus">가+</button></div>
+<div id="main"><div id="label"></div><div id="cur"></div><div id="next"></div></div>
+<div id="help"></div>
+<script>
+const F=[{"n": 0, "label": "표지", "sec": "시작", "h": "<div class=\"say\">안녕하세요. 글마다 따로 앉아 하던 다섯 단계를, 폰에 일기 말하기 하나로 줄인 이야기를 하려고 해요.</div>"}, {"n": 1, "label": "소개", "sec": "시작", "h": "<div class=\"say\">저는 아루나예요. AI 온보딩 전문가로, 팀이 AI를 일에 들이는 걸 돕고 있어요.</div>"}, {"n": 2, "label": "반복되던 일", "sec": "문제", "h": "<div class=\"say\">하루를 글로 남기려면 할 일이 다섯 개였어요. 일기 쓰기, 소재 고르기, 글 쓰기, 그림 넣기, 올리기.</div>"}, {"n": 3, "label": "손이 안 감", "sec": "문제", "h": "<div class=\"say\">이걸 글 한 편마다 컴퓨터 앞에 앉아서 해야 했어요. 컴퓨터 앞에 앉아야 돌아가니까 손이 안 갔어요. 저는 폰이 편하거든요.</div>"}, {"n": 4, "label": "나한테 왜", "sec": "문제", "h": "<div class=\"say\">그래서 저한테 생긴 문제는 이거였어요. <b>해 본 일은 많은데 글로 안 남는 거.</b> 이번 달에도 작업한 건 많은데, 일기를 못 써서 사례를 못 쓴 게 쌓였어요.</div>"}, {"n": 5, "label": "너무 쉽게", "sec": "문제", "h": "<div class=\"say\">그래서 일기를 쓰면 블로그 글이 나오게 만들었어요. 그런데 너무 쉽게 됐어요. <i class=\"pause\">(쉼)</i> 제가 쉽게 만든다는 건, 누구나 쉽게 만든다는 거잖아요. 그럼 뭘 해야 남을까. 다섯 걸음으로 답을 찾았어요.</div>"}, {"n": 6, "label": "걸음 1", "sec": "다섯 걸음", "h": "<div class=\"say\">첫째, AI 덕분에 콘텐츠 만들기가 너무 쉬워졌어요. 글 한두 편으로는 승부가 안 나요.</div>"}, {"n": 7, "label": "걸음 2", "sec": "다섯 걸음", "h": "<div class=\"say\">둘째, 그 많은 글은 AI가 먼저 걸러요. 사람 눈은 두 개고 폰 화면은 손바닥만 하니까요.</div>"}, {"n": 8, "label": "걸음 3", "sec": "다섯 걸음", "h": "<div class=\"say\">셋째, AI가 고르는 건 <b>직접 해 본 글</b>이에요. 구글도 좋은 글의 맨 앞 기준을 경험으로 봐요.</div>"}, {"n": 9, "label": "걸음 4", "sec": "다섯 걸음", "h": "<div class=\"say\">넷째, 직접 해 본 일이 매일 적히는 곳이 바로 일기예요. 지어낼 필요가 없고, 남과 겹치지 않고, 매일 생겨요.</div>"}, {"n": 10, "label": "걸음 5", "sec": "다섯 걸음", "h": "<div class=\"say\">다섯째, 글 한 편은 가장 작은 단위예요. 같은 주제가 묶이고, 목차가 붙고, 묶음끼리 이어지면 숲이 돼요.</div>"}, {"n": 11, "label": "포트폴리오", "sec": "다섯 걸음", "h": "<div class=\"say\">저는 이걸 투자에 빗대요. 뜨는 키워드로 글 한 편 터뜨리는 건 단타예요. 해 본 걸 매일 쌓고 묶는 건 <b>포트폴리오</b>예요. 키워드는 잡는 순간 끝나지만, 나무는 심은 날부터 자라요.</div>"}, {"n": 12, "label": "흐름", "sec": "만든 것", "h": "<div class=\"say\">그래서 만든 흐름은 하나예요. 일기, 소재, 글, 영상.</div>"}, {"n": 13, "label": "사람 몫", "sec": "만든 것", "h": "<div class=\"say\">사람이 하는 일은 네 가지뿐이에요. 폰에 <b>말하고</b>, 소재를 <b>고르고</b>, 고칠 곳을 <b>말하고</b>, <b>올려</b>라고 승인해요. 나머지는 AI가 해요.</div>"}, {"n": 14, "label": "선순환", "sec": "만든 것", "h": "<div class=\"say\">만들다 보니 서로를 끌어올렸어요. 영어 앱을 알리려고 영상을 만들었고, 영상을 만들다 블로그 그림이 좋아졌고, 그 그림 방식을 스킬로 만들어 공개했어요. 오늘 이 장표도 그 스킬로 만들었어요.</div>"}, {"n": 15, "label": "막힘 1", "sec": "만든 것", "h": "<div class=\"say\">물론 막힌 곳도 있었어요. 컴퓨터 앞에서 돌던 흐름은 만들어 두고도 안 썼어요. 그래서 폰에 말로 하는 일기로 바꿨어요.</div>"}, {"n": 16, "label": "막힘 2", "sec": "만든 것", "h": "<div class=\"say\">설명 그림은 장표가 28판까지 갔어요. 그래서 이제는 콘티와 정지 그림을 먼저 보고, 움직임은 마지막에 넣어요.</div>"}, {"n": 17, "label": "막힘 3", "sec": "만든 것", "h": "<div class=\"say\">그리고 일기를 안 쓰면 전부 멈춰요. 입구가 하나라서요. 이건 아직 못 풀었어요.</div>"}, {"n": 18, "label": "달라진 것", "sec": "만든 것", "h": "<div class=\"say\">그래도 달라진 게 있어요. 글은 폰에 말하면 소재 후보가 나오고, 블로그는 제 사이트에 18편이 쌓였어요. 글에서 유튜브 영상이 나왔고, 설명 그림은 움직이는 그림으로 바뀌었어요.</div>"}, {"n": 19, "label": "월요일", "sec": "마무리", "h": "<div class=\"say\">돌아가서 월요일 첫 일은 <b>멈춘 일기 처리를 다시 켜는 것</b>이에요. 입구가 열려야 뒤가 다 돌아요. 그다음엔 AI와 나눈 대화를 입구로 넓히고, 같은 주제 글을 묶어 두 번째 모음 글을 만들 거예요.</div>"}, {"n": 20, "label": "감사", "sec": "마무리", "h": "<div class=\"say\">들어 주셔서 고맙습니다. 팀에 AI를 어디서부터 들일지 궁금하시면 편하게 물어봐 주세요.</div>"}];
+let n=0,remote=-1,ok=false;
+const $=id=>document.getElementById(id);
+let fs=+(localStorage.fs||34);document.body.style.setProperty('--fs',fs+'px');
+function size(d){fs=Math.max(20,Math.min(72,fs+d));localStorage.fs=fs;document.body.style.setProperty('--fs',fs+'px')}
+$('minus').onclick=e=>{e.stopPropagation();size(-3)};$('plus').onclick=e=>{e.stopPropagation();size(3)};
+function render(){const f=F[n];
+ $('num').textContent=String(f.n).padStart(2,'0')+' / '+String(F.length-1).padStart(2,'0');$('sec').textContent=f.sec;
+ $('label').textContent='['+String(f.n).padStart(2,'0')+'] '+f.label;$('cur').innerHTML=f.h;
+ const x=F[n+1];$('next').innerHTML=x?'<div class="t">다음 → '+String(x.n).padStart(2,'0')+' '+x.label+'</div>'+x.h:'<div class="t">끝</div>';
+ $('main').scrollTop=0}
+function go(k){n=Math.max(0,Math.min(F.length-1,k));render()}
+$('main').addEventListener('click',e=>{if(e.clientX<innerWidth/3)go(n-1);else go(n+1)});
+addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key==' ')go(n+1);if(e.key=='ArrowLeft')go(n-1)});
+async function poll(){try{const r=await fetch('/state',{cache:'no-store'});const v=+(await r.text());const vv=r.headers.get('X-Ver');if(vv){if(window.VER&&VER!==vv){location.reload();return}window.VER=vv}
+  if(!ok){ok=true;$('dot').className='on';$('st').textContent='연동'}
+  if(v!==remote){remote=v;if(v>=0)go(v)}}catch(e){if(ok){ok=false;$('dot').className='';$('st').textContent='수동'}}
+ setTimeout(poll,ok?250:1500)}
+render();/* 공개판: 서버 없음, 손으로 넘김 */
+</script></body></html>
